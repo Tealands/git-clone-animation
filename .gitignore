@@ -5,6 +5,7 @@
 !/gc1.sh
 !/gc2.ps1
 !/gc2.sh
+!/push.sh
 !/git-clone-animation.code-workspace
 !/.vscode/
 !/assets
