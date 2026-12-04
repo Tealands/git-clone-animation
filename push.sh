@@ -65,8 +65,7 @@ animation_status=0
 if [[ -t 1 ]]; then
   git push >"$push_log" 2>&1 &
   push_pid=$!
-  "$animation_bin" "$script_dir/assets/sound/maou_se_magical01.mp3" \
-    "$animation_json" &
+  "$animation_bin" "$animation_json" &
   animation_pid=$!
 
   if wait "$push_pid"; then

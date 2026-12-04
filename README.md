@@ -53,14 +53,31 @@ PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース�
 
 ## アニメーションの仕様
 
-`.git-clone-animation/animation.cpp`を実行時にコンパイルし、アニメーションのコマは`.git-clone-animation/clone_animation.json`で管理します。このファイルには1コマごとの1行テキストをJSON配列で記述します。ターミナル上ではクローン中にそのコマを表示し、`.git-clone-animation/sound/maou_se_magical01.mp3`を同時に再生します。実行にはC++11対応の`c++`コンパイラと、`ffplay`、`mpg123`、`mpv`、`cvlc`のいずれかが必要です。Ctrl+Cで中断すると、クローン・アニメーション・BGMを停止します。
+`assets/animation.cpp`を実行時にコンパイルし、アニメーションは`assets/clone_animation.json`と`assets/push_animation.json`で管理します。JSONの`bgm`にはBGMファイルを指定し、相対パスはJSONファイルのあるディレクトリから解決します。`frames`にコマを並べ、各コマの`lines`に表示行を記述します。各行は`text`（表示文字列）と`color`（`#RRGGBB`形式の色）を持ちます。1コマに複数行を指定でき、文字列と色は行ごとに設定できます。例えば次のように記述します。
 
-WindowsのPowerShell版では、`assets/clone_animation.json`のコマをコンソールに表示します（BGMは再生しません）。
+```json
+{
+  "bgm": "sound/maou_se_magical01.mp3",
+  "frames": [
+    {
+      "lines": [
+        { "text": "CLONING", "color": "#00FFFF" },
+        { "text": "repository...", "color": "#FFFFFF" }
+      ]
+    }
+  ]
+}
+```
+
+ターミナル上ではクローン中にコマを表示し、JSONで指定したBGMを同時に再生します。実行にはC++11対応の`c++`コンパイラと、`ffplay`、`mpg123`、`mpv`、`cvlc`のいずれかが必要です。Ctrl+Cで中断すると、クローン・アニメーション・BGMを停止します。
+
+WindowsのPowerShell版も同じJSON形式で複数行と行ごとの色を表示します（BGMは再生しません）。
 
 assetsに移動して、`animation.cpp`をコンパイルします。
 ```bash
 cd assets
 g++ -std=c++11 -o animation animation.cpp
+./animation clone_animation.json
 cd ..
 ```
 

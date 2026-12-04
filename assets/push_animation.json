@@ -1,15 +1,18 @@
-[
-  "A",
-  " D",
-  "  D",
-  "C",
-  " O",
-  "  M",
-  "   M",
-  "    I",
-  "     T",
-  "P",
-  " U",    
-  "  S",
-  "   H"
-]
+{
+  "bgm": "sound/maou_se_magical01.mp3",
+  "frames": [
+    { "lines": [{ "text": "A", "color": "#FF6B6B" }] },
+    { "lines": [{ "text": " D", "color": "#FF6B6B" }] },
+    { "lines": [{ "text": "  D", "color": "#FF6B6B" }] },
+    { "lines": [{ "text": "C", "color": "#FFD93D" }] },
+    { "lines": [{ "text": " O", "color": "#FFD93D" }] },
+    { "lines": [{ "text": "  M", "color": "#FFD93D" }] },
+    { "lines": [{ "text": "   M", "color": "#FFD93D" }] },
+    { "lines": [{ "text": "    I", "color": "#FFD93D" }] },
+    { "lines": [{ "text": "     T", "color": "#FFD93D" }] },
+    { "lines": [{ "text": "P", "color": "#6BCB77" }] },
+    { "lines": [{ "text": " U", "color": "#6BCB77" }] },
+    { "lines": [{ "text": "  S", "color": "#6BCB77" }] },
+    { "lines": [{ "text": "   H", "color": "#6BCB77" }] }
+  ]
+}

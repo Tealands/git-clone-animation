@@ -18,6 +18,41 @@ function ConvertTo-QuotedArgument {
     return '"' + $escapedValue + '"'
 }
 
+function Clear-AnimationFrame {
+    param([int]$Height)
+
+    $escape = [char]27
+    for ($line = 0; $line -lt $Height; $line++) {
+        [Console]::Write("$escape[2K")
+        if ($line + 1 -lt $Height) {
+            [Console]::Write("$escape[1B`r")
+        }
+    }
+    if ($Height -gt 1) {
+        [Console]::Write("$escape[$($Height - 1)A")
+    }
+    [Console]::Write("`r")
+}
+
+function Write-AnimationFrame {
+    param($Frame)
+
+    $escape = [char]27
+    foreach ($line in $Frame.lines) {
+        $color = [string]$line.color
+        if ($color -notmatch '^#[0-9A-Fa-f]{6}$') {
+            throw "Animation line color must use the '#RRGGBB' format."
+        }
+        $red = [Convert]::ToInt32($color.Substring(1, 2), 16)
+        $green = [Convert]::ToInt32($color.Substring(3, 2), 16)
+        $blue = [Convert]::ToInt32($color.Substring(5, 2), 16)
+        [Console]::Write("$escape[38;2;$red;$green;${blue}m")
+        [Console]::Write([string]$line.text)
+        [Console]::Write("$escape[0m`n")
+    }
+    [Console]::Write("$escape[$($Frame.lines.Count)A`r")
+}
+
 $scriptDir = $PSScriptRoot
 $cloneArgs = @("clone", "--", $RepoUrl)
 if (-not [string]::IsNullOrWhiteSpace($TargetDir)) {
@@ -36,18 +71,21 @@ $cloneProcess = $null
 $animationProcess = $null
 $cloneExitCode = 1
 $animationFrames = @()
-$frameWidth = 0
+$displayedHeight = 0
 $frameDisplayed = $false
 
 try {
     if (-not [Console]::IsOutputRedirected) {
         try {
-            $animationFrames = @(Get-Content -LiteralPath (Join-Path $scriptDir "assets/clone_animation.json") -Raw | ConvertFrom-Json -ErrorAction Stop)
+            $animationConfig = Get-Content -LiteralPath (Join-Path $scriptDir "assets/clone_animation.json") -Raw | ConvertFrom-Json -ErrorAction Stop
+            $animationFrames = @($animationConfig.frames)
             if ($animationFrames.Count -eq 0) {
-                throw "Animation frame list is empty."
+                throw "Animation frame list is missing or empty."
             }
             foreach ($frame in $animationFrames) {
-                $frameWidth = [Math]::Max($frameWidth, ([string]$frame).Length)
+                if ($null -eq $frame.lines -or @($frame.lines).Count -eq 0) {
+                    throw "Animation frame lines are missing or empty."
+                }
             }
         }
         catch {
@@ -103,8 +141,10 @@ try {
     $frameIndex = 0
     while (-not $cloneProcess.HasExited) {
         if ($animationFrames.Count -gt 0) {
-            $frame = [string]$animationFrames[$frameIndex]
-            Write-Host -NoNewline -ForegroundColor Cyan ("`r" + $frame.PadRight($frameWidth))
+            Clear-AnimationFrame $displayedHeight
+            $frame = $animationFrames[$frameIndex]
+            Write-AnimationFrame $frame
+            $displayedHeight = @($frame.lines).Count
             $frameDisplayed = $true
             $frameIndex = ($frameIndex + 1) % $animationFrames.Count
         }
@@ -115,7 +155,8 @@ try {
     $cloneProcess.Refresh()
     $cloneExitCode = $cloneProcess.ExitCode
     if ($frameDisplayed) {
-        Write-Host -NoNewline ("`r" + (" " * $frameWidth) + "`r")
+        Clear-AnimationFrame $displayedHeight
+        [Console]::WriteLine()
         $frameDisplayed = $false
     }
 
@@ -142,7 +183,8 @@ finally {
         }
     }
     if ($frameDisplayed) {
-        Write-Host -NoNewline ("`r" + (" " * $frameWidth) + "`r")
+        Clear-AnimationFrame $displayedHeight
+        [Console]::WriteLine()
     }
     Remove-Item -LiteralPath $stdoutLog, $stderrLog -Force -ErrorAction SilentlyContinue
 }

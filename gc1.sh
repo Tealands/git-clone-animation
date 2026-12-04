@@ -47,8 +47,7 @@ clone_pid=$!
 animation_status=0
 
 if [[ -t 1 ]]; then
-  "$animation_bin" "$script_dir/.git-clone-animation/sound/maou_se_magical01.mp3" \
-    "$script_dir/.git-clone-animation/clone_animation.json" &
+  "$animation_bin" "$script_dir/.git-clone-animation/clone_animation.json" &
   animation_pid=$!
 
   while kill -0 "$clone_pid" 2>/dev/null; do

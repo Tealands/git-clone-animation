@@ -1,10 +1,13 @@
-[
-  "C",
-  " L",
-  "  O",
-  "   N",
-  "    I",
-  "     N",
-  "      G",
-  "       ."
-]
+{
+  "bgm": "sound/maou_se_magical01.mp3",
+  "frames": [
+    { "lines": [{ "text": "C", "color": "#00AFFF" }] },
+    { "lines": [{ "text": " L", "color": "#00BFFF" }] },
+    { "lines": [{ "text": "  O", "color": "#00CFFF" }] },
+    { "lines": [{ "text": "   N", "color": "#00DFFF" }] },
+    { "lines": [{ "text": "    I", "color": "#00EFFF" }] },
+    { "lines": [{ "text": "     N", "color": "#00FFFF" }] },
+    { "lines": [{ "text": "      G", "color": "#010FFF" }] },
+    { "lines": [{ "text": "       .", "color": "#011FFF" }] }
+  ]
+}

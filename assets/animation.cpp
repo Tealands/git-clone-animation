@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <chrono>
 #include <cerrno>
 #include <csignal>
@@ -5,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <fcntl.h>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -29,52 +31,55 @@ void stop_animation(int signal_number) {
     keep_running = 0;
 }
 
-std::uint32_t color_for_hue(unsigned int hue) {
-    const unsigned int position = (hue % 60) * 255 / 60;
-    unsigned int red = 0;
-    unsigned int green = 0;
-    unsigned int blue = 0;
+struct AnimationLine {
+    std::string text;
+    std::uint32_t color;
+};
 
-    switch (hue / 60) {
-        case 0:
-            red = 255;
-            green = position;
-            break;
-        case 1:
-            red = 255 - position;
-            green = 255;
-            break;
-        case 2:
-            green = 255;
-            blue = position;
-            break;
-        case 3:
-            green = 255 - position;
-            blue = 255;
-            break;
-        case 4:
-            red = position;
-            blue = 255;
-            break;
-        default:
-            red = 255;
-            blue = 255 - position;
-            break;
+struct AnimationFrame {
+    std::vector<AnimationLine> lines;
+};
+
+void clear_animation_frame(std::size_t height,
+                           const std::vector<std::size_t>& line_widths) {
+    if (height == 0) {
+        return;
     }
 
-    return (red << 16) | (green << 8) | blue;
+    for (std::size_t i = 0; i < height; ++i) {
+        std::cout << '\r';
+        std::cout << std::string(line_widths[i], ' ');
+        if (i + 1 < height) {
+            std::cout << "\033[1B";
+        }
+    }
+    if (height > 1) {
+        std::cout << "\033[" << height - 1 << 'A';
+    }
+    std::cout << '\r';
 }
 
-void clear_animation_frame(std::size_t width) {
-    for (std::size_t i = 0; i < width; ++i) {
-        std::cout << '\b';
+void display_animation_frame(const AnimationFrame& frame,
+                             const std::vector<std::size_t>& line_widths,
+                             const std::vector<std::size_t>& frame_line_widths) {
+    for (std::size_t i = 0; i < frame.lines.size(); ++i) {
+        const AnimationLine& line = frame.lines[i];
+        std::cout << '\r'
+                  << "\033[38;2;"
+                  << ((line.color >> 16) & 0xFF) << ';'
+                  << ((line.color >> 8) & 0xFF) << ';'
+                  << (line.color & 0xFF) << 'm'
+                  << line.text << "\033[0m"
+                  << std::string(
+                         line_widths[i] - frame_line_widths[i], ' ');
+        if (i + 1 < frame.lines.size()) {
+            std::cout << "\033[1B";
+        }
     }
-    for (std::size_t i = 0; i < width; ++i) {
-        std::cout << ' ';
+    if (frame.lines.size() > 1) {
+        std::cout << "\033[" << frame.lines.size() - 1 << 'A';
     }
-    for (std::size_t i = 0; i < width; ++i) {
-        std::cout << '\b';
-    }
+    std::cout << '\r' << std::flush;
 }
 
 class FrameJsonParser {
@@ -82,37 +87,58 @@ public:
     explicit FrameJsonParser(const std::string& json)
         : json_(json), position_(0) {}
 
-    bool parse(std::vector<std::string>& frames) {
+    bool parse(std::vector<AnimationFrame>& frames, std::string& bgm) {
         skip_whitespace();
-        if (!consume('[')) {
-            return fail("expected an array");
+        if (!consume('{')) {
+            return fail("expected an object");
         }
 
         skip_whitespace();
-        if (consume(']')) {
-            return fail("frame array must not be empty");
-        }
-
-        while (true) {
-            skip_whitespace();
-            std::string frame;
-            if (!parse_string(frame)) {
+        bool has_frames = false;
+        bool has_bgm = false;
+        while (!consume('}')) {
+            std::string key;
+            if (!parse_key(key)) {
                 return false;
             }
-            frames.push_back(frame);
-
+            if (key == "frames" && !has_frames) {
+                has_frames = true;
+                if (!parse_frames(frames)) {
+                    return false;
+                }
+            } else if (key == "bgm" && !has_bgm) {
+                has_bgm = true;
+                if (!parse_string(bgm)) {
+                    return false;
+                }
+                if (bgm.empty()) {
+                    return fail("'bgm' path must not be empty");
+                }
+            } else {
+                return fail("expected one 'bgm' and one 'frames' property");
+            }
             skip_whitespace();
-            if (consume(']')) {
+            if (consume('}')) {
                 break;
             }
             if (!consume(',')) {
-                return fail("expected ',' or ']'");
+                return fail("expected ',' or '}'");
             }
+        }
+
+        if (!has_frames) {
+            return fail("missing 'frames' property");
+        }
+        if (!has_bgm) {
+            return fail("missing 'bgm' property");
+        }
+        if (frames.empty()) {
+            return fail("frame list must not be empty");
         }
 
         skip_whitespace();
         if (position_ != json_.size()) {
-            return fail("unexpected content after the frame array");
+            return fail("unexpected content after the animation object");
         }
         return true;
     }
@@ -122,6 +148,165 @@ public:
     }
 
 private:
+    bool parse_key(std::string& key) {
+        skip_whitespace();
+        if (!parse_string(key)) {
+            return false;
+        }
+        skip_whitespace();
+        if (!consume(':')) {
+            return fail("expected ':' after property name");
+        }
+        skip_whitespace();
+        return true;
+    }
+
+    bool parse_frames(std::vector<AnimationFrame>& frames) {
+        if (!consume('[')) {
+            return fail("'frames' must be an array");
+        }
+        skip_whitespace();
+        if (consume(']')) {
+            return fail("frame list must not be empty");
+        }
+        while (true) {
+            AnimationFrame frame;
+            if (!parse_frame(frame)) {
+                return false;
+            }
+            frames.push_back(frame);
+            skip_whitespace();
+            if (consume(']')) {
+                return true;
+            }
+            if (!consume(',')) {
+                return fail("expected ',' or ']' after frame");
+            }
+            skip_whitespace();
+        }
+    }
+
+    bool parse_frame(AnimationFrame& frame) {
+        if (!consume('{')) {
+            return fail("expected a frame object");
+        }
+        skip_whitespace();
+        bool has_lines = false;
+        while (!consume('}')) {
+            std::string key;
+            if (!parse_key(key)) {
+                return false;
+            }
+            if (key != "lines" || has_lines) {
+                return fail("expected a single 'lines' property in frame");
+            }
+            has_lines = true;
+            if (!parse_lines(frame.lines)) {
+                return false;
+            }
+            skip_whitespace();
+            if (consume('}')) {
+                break;
+            }
+            if (!consume(',')) {
+                return fail("expected ',' or '}' after frame property");
+            }
+            skip_whitespace();
+        }
+        if (!has_lines) {
+            return fail("frame is missing 'lines'");
+        }
+        if (frame.lines.empty()) {
+            return fail("frame lines must not be empty");
+        }
+        return true;
+    }
+
+    bool parse_lines(std::vector<AnimationLine>& lines) {
+        if (!consume('[')) {
+            return fail("'lines' must be an array");
+        }
+        skip_whitespace();
+        if (consume(']')) {
+            return fail("frame lines must not be empty");
+        }
+        while (true) {
+            AnimationLine line = {};
+            if (!parse_line(line)) {
+                return false;
+            }
+            lines.push_back(line);
+            skip_whitespace();
+            if (consume(']')) {
+                return true;
+            }
+            if (!consume(',')) {
+                return fail("expected ',' or ']' after line");
+            }
+            skip_whitespace();
+        }
+    }
+
+    bool parse_line(AnimationLine& line) {
+        if (!consume('{')) {
+            return fail("expected a line object");
+        }
+        skip_whitespace();
+        bool has_text = false;
+        bool has_color = false;
+        while (!consume('}')) {
+            std::string key;
+            std::string value;
+            if (!parse_key(key) || !parse_string(value)) {
+                return false;
+            }
+            if (key == "text" && !has_text) {
+                line.text = value;
+                has_text = true;
+            } else if (key == "color" && !has_color) {
+                if (!parse_color(value, line.color)) {
+                    return false;
+                }
+                has_color = true;
+            } else {
+                return fail("line must contain one 'text' and one 'color'");
+            }
+            skip_whitespace();
+            if (consume('}')) {
+                break;
+            }
+            if (!consume(',')) {
+                return fail("expected ',' or '}' after line property");
+            }
+            skip_whitespace();
+        }
+        if (!has_text || !has_color) {
+            return fail("line must contain 'text' and 'color'");
+        }
+        return true;
+    }
+
+    bool parse_color(const std::string& value, std::uint32_t& color) {
+        if (value.size() != 7 || value[0] != '#') {
+            return fail("color must use the '#RRGGBB' format");
+        }
+        color = 0;
+        for (std::size_t i = 1; i < value.size(); ++i) {
+            const char digit = value[i];
+            color <<= 4;
+            if (digit >= '0' && digit <= '9') {
+                color |= digit - '0';
+            } else if (digit >= 'a' && digit <= 'f') {
+                color |= digit - 'a' + 10;
+            } else if (digit >= 'A' && digit <= 'F') {
+                color |= digit - 'A' + 10;
+            } else {
+                return fail("color must use the '#RRGGBB' format");
+            }
+        }
+        return true;
+    }
+
     bool parse_string(std::string& value) {
         if (!consume('"')) {
             return fail("expected a frame string");
@@ -260,8 +445,8 @@ private:
     std::string error_;
 };
 
-bool load_frames(const char* path, std::vector<std::string>& frames,
-                 std::string& error) {
+bool load_animation_config(const char* path, std::vector<AnimationFrame>& frames,
+                           std::string& bgm, std::string& error) {
     std::ifstream file(path);
     if (!file) {
         error = std::string("Could not open animation JSON: ") + path;
@@ -276,12 +461,26 @@ bool load_frames(const char* path, std::vector<std::string>& frames,
     }
 
     FrameJsonParser parser(json);
-    if (!parser.parse(frames)) {
+    if (!parser.parse(frames, bgm)) {
         error = std::string("Invalid animation JSON in ") + path + ": "
             + parser.error();
         return false;
     }
     return true;
+}
+
+std::string resolve_bgm_path(const char* json_path,
+                             const std::string& bgm_path) {
+    if (!bgm_path.empty() && bgm_path[0] == '/') {
+        return bgm_path;
+    }
+
+    const std::string config_path(json_path);
+    const std::string::size_type separator = config_path.find_last_of('/');
+    if (separator == std::string::npos) {
+        return bgm_path;
+    }
+    return config_path.substr(0, separator + 1) + bgm_path;
 }
 
 bool get_display_width(const std::string& frame, std::size_t& width) {
@@ -316,6 +515,20 @@ pid_t start_audio_player(const char* audio_file) {
     }
 
     if (player_pid == 0) {
+        const int null_output = open("/dev/null", O_WRONLY);
+        if (null_output == -1) {
+            std::perror("Could not open /dev/null for audio player output");
+            _exit(1);
+        }
+        if (dup2(null_output, STDOUT_FILENO) == -1
+            || dup2(null_output, STDERR_FILENO) == -1) {
+            std::perror("Could not redirect audio player output");
+            _exit(1);
+        }
+        if (null_output > STDERR_FILENO) {
+            close(null_output);
+        }
+
         execlp("ffplay", "ffplay", "-nodisp", "-autoexit", "-loglevel", "error",
                audio_file, static_cast<char*>(nullptr));
         execlp("mpg123", "mpg123", "-q", audio_file, static_cast<char*>(nullptr));
@@ -384,27 +597,39 @@ int stop_audio_player(pid_t audio_pid, bool user_cancelled = false) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
-    if (argc != 3) {
+    if (argc != 2) {
         std::cerr << "Usage: " << argv[0]
-                  << " <mp3-file> <animation-json>\n";
+                  << " <animation-json>\n";
         return 2;
     }
 
     std::setlocale(LC_CTYPE, "");
-    std::vector<std::string> frames;
+    std::vector<AnimationFrame> frames;
+    std::string bgm_path;
     std::string config_error;
-    if (!load_frames(argv[2], frames, config_error)) {
+    if (!load_animation_config(argv[1], frames, bgm_path, config_error)) {
         std::cerr << config_error << '\n';
         return 1;
     }
-    std::vector<std::size_t> frame_widths(frames.size());
+    std::vector<std::size_t> line_widths;
+    std::vector<std::vector<std::size_t> > frame_line_widths(frames.size());
     for (std::size_t i = 0; i < frames.size(); ++i) {
-        if (!get_display_width(frames[i], frame_widths[i])) {
-            std::cerr << "Animation frame contains text unsupported by the "
-                         "current locale\n";
-            return 1;
+        for (std::size_t j = 0; j < frames[i].lines.size(); ++j) {
+            std::size_t width = 0;
+            if (!get_display_width(frames[i].lines[j].text, width)) {
+                std::cerr << "Animation frame contains text unsupported by the "
+                             "current locale\n";
+                return 1;
+            }
+            frame_line_widths[i].push_back(width);
+            if (j == line_widths.size()) {
+                line_widths.push_back(width);
+            } else {
+                line_widths[j] = std::max(line_widths[j], width);
+            }
         }
     }
+    const std::string audio_file = resolve_bgm_path(argv[1], bgm_path);
 
     if (std::signal(SIGTERM, stop_animation) == SIG_ERR) {
         std::cerr << "Could not register animation shutdown handler\n";
@@ -415,40 +640,31 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    pid_t audio_pid = start_audio_player(argv[1]);
+    pid_t audio_pid = start_audio_player(audio_file.c_str());
     int audio_status = audio_pid > 0 ? 0 : 1;
 
     const std::size_t frame_count = frames.size();
     std::size_t frame = 0;
-    unsigned int hue = 0;
-    std::size_t displayed_width = 0;
+    std::size_t displayed_height = 0;
     bool has_displayed_frame = false;
 
     while (keep_running) {
-        clear_animation_frame(displayed_width);
-        const std::uint32_t color = color_for_hue(hue);
-        std::cout << "\033[38;2;"
-                  << ((color >> 16) & 0xFF) << ';'
-                  << ((color >> 8) & 0xFF) << ';'
-                  << (color & 0xFF) << 'm'
-                  << frames[frame] << "\033[0m" << std::flush;
-        has_displayed_frame = true;
-        displayed_width = frame_widths[frame];
-        frame = (frame + 1) % frame_count;
-        hue = (hue + 15) % 360;
-        std::this_thread::sleep_for(std::chrono::milliseconds(300));
-
-        if (keep_running && frame == 0) {
-            clear_animation_frame(displayed_width);
-            displayed_width = 0;
-            std::cout << std::flush;
+        const std::size_t frame_height = frames[frame].lines.size();
+        if (displayed_height != frame_height) {
+            clear_animation_frame(displayed_height, line_widths);
         }
+        display_animation_frame(
+            frames[frame], line_widths, frame_line_widths[frame]);
+        has_displayed_frame = true;
+        displayed_height = frame_height;
+        frame = (frame + 1) % frame_count;
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
 
         if (keep_running && frame == 0 && audio_pid > 0) {
             const int stop_status = stop_audio_player(audio_pid);
             audio_pid = -1;
             if (stop_status == 0) {
-                audio_pid = start_audio_player(argv[1]);
+                audio_pid = start_audio_player(audio_file.c_str());
             } else {
                 audio_status = 1;
             }
@@ -459,7 +675,7 @@ int main(int argc, char* argv[]) {
     }
 
     if (has_displayed_frame) {
-        clear_animation_frame(displayed_width);
+        clear_animation_frame(displayed_height, line_widths);
         std::cout << '\n' << std::flush;
     }
 
