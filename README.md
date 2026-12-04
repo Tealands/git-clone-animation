@@ -9,7 +9,7 @@
 
 `gc1`は、実行したカレントディレクトリにリポジトリをクローンします。保存先を指定すると、そのディレクトリ名が使われます。Gitのクローンとアニメーションを実行しますが、ワークスペース設定への登録は行いません。
 
-PowerShellでは`gc1.ps1`を使います。`-TargetDir`で保存先、`-AnimCmd`でアニメーション実行ファイルを指定できます。省略時はスクリプトと同じディレクトリの`anim_player.exe`を探します。見つからない場合は警告を表示して、アニメーションなしでクローンを続けます。
+PowerShellでは`gc1.ps1`を使います。既定では`assets/clone_animation.json`のコマを使ってコンソールにアニメーションを表示します。独自のアニメーション実行ファイルを使う場合は`-AnimCmd`で指定できます。指定した実行ファイルが見つからない場合は、既定のアニメーションに切り替えます。
 
 ```powershell
 .\gc1.ps1 <リポジトリのURL> [-TargetDir <保存先>] [-AnimCmd <実行ファイル>]
@@ -25,7 +25,7 @@ PowerShellでは`gc1.ps1`を使います。`-TargetDir`で保存先、`-AnimCmd`
 
 `gc2`はこのスクリプトが置かれたディレクトリにクローンし、`git-clone-animation.code-workspace`と`.vscode/settings.json`にも登録します。ワークスペース名を省略するとリポジトリ名が使われます。
 
-PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース名、`-AnimCmd`でアニメーション実行ファイルを指定できます。省略時はスクリプトと同じディレクトリの`anim_player.exe`を探します。見つからない場合は警告を表示して、アニメーションなしでクローンを続けます。
+PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース名を指定できます。アニメーションは`gc1.ps1`と同様に`assets/clone_animation.json`のコマを使い、独自の実行ファイルを使う場合は`-AnimCmd`で指定できます。
 
 ```powershell
 .\gc2.ps1 <リポジトリのURL> [-TargetDir <ワークスペース名>] [-AnimCmd <実行ファイル>]
@@ -54,6 +54,8 @@ PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース�
 ## アニメーションの仕様
 
 `.git-clone-animation/animation.cpp`を実行時にコンパイルし、アニメーションのコマは`.git-clone-animation/clone_animation.json`で管理します。このファイルには1コマごとの1行テキストをJSON配列で記述します。ターミナル上ではクローン中にそのコマを表示し、`.git-clone-animation/sound/maou_se_magical01.mp3`を同時に再生します。実行にはC++11対応の`c++`コンパイラと、`ffplay`、`mpg123`、`mpv`、`cvlc`のいずれかが必要です。Ctrl+Cで中断すると、クローン・アニメーション・BGMを停止します。
+
+WindowsのPowerShell版では、`assets/clone_animation.json`のコマをコンソールに表示します（BGMは再生しません）。
 
 assetsに移動して、`animation.cpp`をコンパイルします。
 ```bash
