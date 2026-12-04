@@ -61,8 +61,15 @@ try {
         }
     }
 
-    & git @cloneArgs
-    $cloneExitCode = $LASTEXITCODE
+    $previousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        & git @cloneArgs
+        $cloneExitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
 }
 finally {
     if ($null -ne $animProc) {

@@ -86,8 +86,16 @@ try {
         }
     }
 
-    & git clone -- $RepoUrl $destination *> $cloneLog
-    $cloneExitCode = $LASTEXITCODE
+    $previousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        & git clone -- $RepoUrl $destination *> $cloneLog
+        $cloneExitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+
     $cloneOutput = Get-Content -LiteralPath $cloneLog -Raw
     if (-not [string]::IsNullOrEmpty($cloneOutput)) {
         Write-Host -NoNewline $cloneOutput
