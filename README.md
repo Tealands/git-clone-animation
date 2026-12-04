@@ -39,6 +39,18 @@ PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース�
 ./workspace.sh <クローン済みリポジトリのパス> [ワークスペース名]
 ```
 
+## push.sh: コミットしてpush
+
+```bash
+./push.sh <コミットメッセージ>
+```
+
+複数の引数は空白でつないでコミットメッセージにします（例: `./push.sh commit words`）。変更を`git add .`でステージし、コミットしてからpushします。ターミナルで実行すると、push中に既定の`assets/push_animation.json`を使ったアニメーションを表示します。別のJSONを使う場合は、コミットメッセージの前に指定します。
+
+```bash
+./push.sh --animation assets/clone_animation.json commit words
+```
+
 ## アニメーションの仕様
 
 `.git-clone-animation/animation.cpp`を実行時にコンパイルし、アニメーションのコマは`.git-clone-animation/clone_animation.json`で管理します。このファイルには1コマごとの1行テキストをJSON配列で記述します。ターミナル上ではクローン中にそのコマを表示し、`.git-clone-animation/sound/maou_se_magical01.mp3`を同時に再生します。実行にはC++11対応の`c++`コンパイラと、`ffplay`、`mpg123`、`mpv`、`cvlc`のいずれかが必要です。Ctrl+Cで中断すると、クローン・アニメーション・BGMを停止します。
