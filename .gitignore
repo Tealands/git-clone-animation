@@ -7,5 +7,5 @@
 !/gc2.sh
 !/gp.sh
 !/git-clone-animation-example.code-workspace
-!/.vscode/
+!/.vscode/settings-example.json
 !/assets
