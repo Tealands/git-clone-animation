@@ -4,44 +4,73 @@ param(
 
     [string]$TargetDir = "",
 
-    [string]$AnimCmd = ".\anim_player.exe"
+    [string]$AnimCmd = ""
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# git clone の引数組み立て
-$cloneArgs = @("clone", $RepoUrl)
+$scriptDir = $PSScriptRoot
+$animProc = $null
+$cloneExitCode = 1
+$cloneArgs = @("clone", "--", $RepoUrl)
 if (-not [string]::IsNullOrWhiteSpace($TargetDir)) {
     $cloneArgs += $TargetDir
 }
 
-$animProc = $null
-$cloneProc = $null
+$animationPath = if ([string]::IsNullOrWhiteSpace($AnimCmd)) {
+    Join-Path $scriptDir "anim_player.exe"
+}
+else {
+    $AnimCmd
+}
+
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    throw "git was not found on PATH."
+}
 
 try {
-    # 1. git clone を別プロセスで開始
-    $cloneProc = Start-Process -FilePath "git" -ArgumentList $cloneArgs -NoNewWindow -PassThru
-
-    # 2. アニメーション実行ファイルを開始
-    $animProc = Start-Process -FilePath $AnimCmd -NoNewWindow -PassThru
-
-    # 3. git clone の終了を待機
-    while (-not $cloneProc.HasExited) {
-        if ($animProc.HasExited) {
-            # アニメーション側が先に終了した場合もそのまま待機継続
+    if (-not [Console]::IsOutputRedirected) {
+        if (Test-Path -LiteralPath $animationPath -PathType Leaf) {
+            $animationPath = (Resolve-Path -LiteralPath $animationPath).Path
         }
-        Start-Sleep -Milliseconds 100
+        elseif (-not [System.IO.Path]::IsPathRooted($animationPath)) {
+            $animationCommand = Get-Command -Name $animationPath -CommandType Application -ErrorAction SilentlyContinue |
+                Select-Object -First 1
+            if ($null -ne $animationCommand) {
+                $animationPath = $animationCommand.Source
+            }
+            else {
+                $animationPath = $null
+            }
+        }
+        else {
+            $animationPath = $null
+        }
+
+        if ($null -eq $animationPath) {
+            Write-Warning "Animation executable was not found; continuing without animation."
+        }
+        else {
+            try {
+                $animProc = Start-Process -FilePath $animationPath -NoNewWindow -PassThru
+            }
+            catch {
+                Write-Warning "Could not start the animation executable; continuing without animation. $($_.Exception.Message)"
+            }
+        }
     }
+
+    & git @cloneArgs
+    $cloneExitCode = $LASTEXITCODE
 }
 finally {
-    # アニメーションプロセスが生きていれば停止
-    if ($null -ne $animProc -and -not $animProc.HasExited) {
-        Stop-Process -Id $animProc.Id -Force -ErrorAction SilentlyContinue
+    if ($null -ne $animProc) {
+        $animProc.Refresh()
+        if (-not $animProc.HasExited) {
+            Stop-Process -Id $animProc.Id -Force -ErrorAction SilentlyContinue
+        }
     }
 }
 
-# git clone の終了コードを返す
-if ($null -ne $cloneProc) {
-    exit $cloneProc.ExitCode
-}
+exit $cloneExitCode

@@ -9,7 +9,7 @@
 
 `gc1`は、実行したカレントディレクトリにリポジトリをクローンします。保存先を指定すると、そのディレクトリ名が使われます。Gitのクローンとアニメーションを実行しますが、ワークスペース設定への登録は行いません。
 
-PowerShellでは`gc1.ps1`を使います。`-TargetDir`で保存先、`-AnimCmd`でアニメーション実行ファイルを指定できます（既定値は`.\anim_player.exe`です）。
+PowerShellでは`gc1.ps1`を使います。`-TargetDir`で保存先、`-AnimCmd`でアニメーション実行ファイルを指定できます。省略時はスクリプトと同じディレクトリの`anim_player.exe`を探します。見つからない場合は警告を表示して、アニメーションなしでクローンを続けます。
 
 ```powershell
 .\gc1.ps1 <リポジトリのURL> [-TargetDir <保存先>] [-AnimCmd <実行ファイル>]
@@ -25,7 +25,7 @@ PowerShellでは`gc1.ps1`を使います。`-TargetDir`で保存先、`-AnimCmd`
 
 `gc2`はこのスクリプトが置かれたディレクトリにクローンし、`git-clone-animation.code-workspace`と`.vscode/settings.json`にも登録します。ワークスペース名を省略するとリポジトリ名が使われます。
 
-PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース名、`-AnimCmd`でアニメーション実行ファイルを指定できます。
+PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース名、`-AnimCmd`でアニメーション実行ファイルを指定できます。省略時はスクリプトと同じディレクトリの`anim_player.exe`を探します。見つからない場合は警告を表示して、アニメーションなしでクローンを続けます。
 
 ```powershell
 .\gc2.ps1 <リポジトリのURL> [-TargetDir <ワークスペース名>] [-AnimCmd <実行ファイル>]

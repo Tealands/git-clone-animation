@@ -4,7 +4,7 @@ param(
 
     [string]$TargetDir = "",
 
-    [string]$AnimCmd = ".\anim_player.exe"
+    [string]$AnimCmd = ""
 )
 
 Set-StrictMode -Version Latest
@@ -47,10 +47,43 @@ if ($null -ne $excludesProperty -and $excludesProperty.Value -isnot [System.Mana
 $cloneLog = [System.IO.Path]::GetTempFileName()
 $animationProcess = $null
 $cloneExitCode = 1
+$animationPath = if ([string]::IsNullOrWhiteSpace($AnimCmd)) {
+    Join-Path $scriptDir "anim_player.exe"
+}
+else {
+    $AnimCmd
+}
 
 try {
     if (-not [Console]::IsOutputRedirected) {
-        $animationProcess = Start-Process -FilePath $AnimCmd -NoNewWindow -PassThru
+        if (Test-Path -LiteralPath $animationPath -PathType Leaf) {
+            $animationPath = (Resolve-Path -LiteralPath $animationPath).Path
+        }
+        elseif (-not [System.IO.Path]::IsPathRooted($animationPath)) {
+            $animationCommand = Get-Command -Name $animationPath -CommandType Application -ErrorAction SilentlyContinue |
+                Select-Object -First 1
+            if ($null -ne $animationCommand) {
+                $animationPath = $animationCommand.Source
+            }
+            else {
+                $animationPath = $null
+            }
+        }
+        else {
+            $animationPath = $null
+        }
+
+        if ($null -eq $animationPath) {
+            Write-Warning "Animation executable was not found; continuing without animation."
+        }
+        else {
+            try {
+                $animationProcess = Start-Process -FilePath $animationPath -NoNewWindow -PassThru
+            }
+            catch {
+                Write-Warning "Could not start the animation executable; continuing without animation. $($_.Exception.Message)"
+            }
+        }
     }
 
     & git clone -- $RepoUrl $destination *> $cloneLog
