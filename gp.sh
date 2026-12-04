@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+animation_json="$script_dir/assets/push_animation.json"
+
+if (($# > 0)) && [[ $1 == "--animation" ]]; then
+  if (($# < 2)); then
+    printf 'Usage: %s [--animation <json-file>] <commit message>\n' "${0##*/}" >&2
+    exit 2
+  fi
+  animation_json=$2
+  shift 2
+fi
+
+if (($# == 0)); then
+  printf 'Usage: %s [--animation <json-file>] <commit message>\n' "${0##*/}" >&2
+  exit 2
+fi
+
+if [[ ! -f $animation_json ]]; then
+  printf 'Animation JSON not found: %s\n' "$animation_json" >&2
+  exit 1
+fi
+
+animation_bin=$(mktemp)
+push_log=$(mktemp)
+trap 'rm -f "$animation_bin" "$push_log"' EXIT
+
+push_pid=
+animation_pid=
+
+handle_signal() {
+  local signal=$1
+  local exit_status=130
+  if [[ $signal == TERM ]]; then
+    exit_status=143
+  fi
+
+  trap '' INT TERM
+  if [[ -n $animation_pid ]]; then
+    kill -TERM "$animation_pid" 2>/dev/null || true
+  fi
+  if [[ -n $push_pid ]]; then
+    kill -INT "$push_pid" 2>/dev/null || true
+  fi
+  if [[ -n $animation_pid ]]; then
+    wait "$animation_pid" 2>/dev/null || true
+  fi
+  if [[ -n $push_pid ]]; then
+    wait "$push_pid" 2>/dev/null || true
+  fi
+  exit "$exit_status"
+}
+trap 'handle_signal INT' INT
+trap 'handle_signal TERM' TERM
+
+c++ -std=c++11 -O2 "$script_dir/assets/animation.cpp" -o "$animation_bin"
+chmod +x "$animation_bin"
+
+git add .
+git commit -m "$*"
+
+animation_status=0
+if [[ -t 1 ]]; then
+  git push >"$push_log" 2>&1 &
+  push_pid=$!
+  "$animation_bin" "$animation_json" &
+  animation_pid=$!
+
+  if wait "$push_pid"; then
+    push_status=0
+  else
+    push_status=$?
+  fi
+  push_pid=
+
+  if kill -0 "$animation_pid" 2>/dev/null; then
+    kill -TERM "$animation_pid" 2>/dev/null || true
+  fi
+  if wait "$animation_pid"; then
+    animation_status=0
+  else
+    animation_status=$?
+  fi
+  animation_pid=
+else
+  if git push >"$push_log" 2>&1; then
+    push_status=0
+  else
+    push_status=$?
+  fi
+fi
+
+cat "$push_log"
+if ((push_status != 0)); then
+  exit "$push_status"
+fi
+if ((animation_status != 0)); then
+  printf 'Animation exited with status %d\n' "$animation_status" >&2
+fi
+exit "$animation_status"

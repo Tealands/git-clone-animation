@@ -39,16 +39,16 @@ PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース�
 ./workspace.sh <クローン済みリポジトリのパス> [ワークスペース名]
 ```
 
-## push.sh: コミットしてpush
+## gp.sh: コミットしてpush
 
 ```bash
-./push.sh <コミットメッセージ>
+./gp.sh <コミットメッセージ>
 ```
 
-複数の引数は空白でつないでコミットメッセージにします（例: `./push.sh commit words`）。変更を`git add .`でステージし、コミットしてからpushします。ターミナルで実行すると、push中に既定の`assets/push_animation.json`を使ったアニメーションを表示します。別のJSONを使う場合は、コミットメッセージの前に指定します。
+複数の引数は空白でつないでコミットメッセージにします（例: `./gp.sh commit words`）。変更を`git add .`でステージし、コミットしてからpushします。ターミナルで実行すると、push中に既定の`assets/push_animation.json`を使ったアニメーションを表示します。別のJSONを使う場合は、コミットメッセージの前に指定します。
 
 ```bash
-./push.sh --animation assets/clone_animation.json commit words
+./gp.sh --animation assets/clone_animation.json commit words
 ```
 
 ## アニメーションの仕様
