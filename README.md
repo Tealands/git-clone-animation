@@ -1,0 +1,57 @@
+# git-clone-animation
+リポジトリをクローンする際に、ターミナルで簡単なアニメーションを表示するシェルスクリプトです。
+
+## gc1: リポジトリをクローン
+
+```bash
+./gc1.sh <リポジトリのURL> [保存先]
+```
+
+`gc1`は、実行したカレントディレクトリにリポジトリをクローンします。保存先を指定すると、そのディレクトリ名が使われます。Gitのクローンとアニメーションを実行しますが、ワークスペース設定への登録は行いません。
+
+PowerShellでは`gc1.ps1`を使います。`-TargetDir`で保存先、`-AnimCmd`でアニメーション実行ファイルを指定できます（既定値は`.\anim_player.exe`です）。
+
+```powershell
+.\gc1.ps1 <リポジトリのURL> [-TargetDir <保存先>] [-AnimCmd <実行ファイル>]
+```
+
+**想定する使い方:** ワークスペースへの登録は不要で、通常の`git clone`と同じ場所にリポジトリだけを取得したい場合に使います。
+
+## gc2: クローンしてワークスペースに登録
+
+```bash
+./gc2.sh <リポジトリのURL> [ワークスペース名]
+```
+
+`gc2`はこのスクリプトが置かれたディレクトリにクローンし、`git-clone-animation.code-workspace`と`.vscode/settings.json`にも登録します。ワークスペース名を省略するとリポジトリ名が使われます。
+
+PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース名、`-AnimCmd`でアニメーション実行ファイルを指定できます。
+
+```powershell
+.\gc2.ps1 <リポジトリのURL> [-TargetDir <ワークスペース名>] [-AnimCmd <実行ファイル>]
+```
+
+**想定する使い方:** このプロジェクトの隣に複数のリポジトリを配置し、VS Codeのマルチルートワークスペースでまとめて扱いたい場合に使います。登録スクリプトの実行時に、存在しないフォルダの登録と対応する`files.exclude`設定も整理されます。
+
+すでにクローン済みのリポジトリを登録する場合は、次のコマンドを使います。リポジトリをこのプロジェクト直下へ移動し、ワークスペースとファイル除外設定に追加します。
+
+```bash
+./workspace.sh <クローン済みリポジトリのパス> [ワークスペース名]
+```
+
+## アニメーションの仕様
+
+`.git-clone-animation/animation.cpp`を実行時にコンパイルし、アニメーションのコマは`.git-clone-animation/animation.json`で管理します。このファイルには1コマごとの1行テキストをJSON配列で記述します。ターミナル上ではクローン中にそのコマを表示し、`.git-clone-animation/sound/maou_se_magical01.mp3`を同時に再生します。実行にはC++11対応の`c++`コンパイラと、`ffplay`、`mpg123`、`mpv`、`cvlc`のいずれかが必要です。Ctrl+Cで中断すると、クローン・アニメーション・BGMを停止します。
+
+assetsに移動して、`animation.cpp`をコンパイルします。
+```bash
+cd assets
+g++ -std=c++11 -o animation animation.cpp
+cd ..
+```
+
+## 参考
+- https://azisava.sakura.ne.jp/programming/0013.html
+- https://daeudaeu.com/c-printf-color/
+
+

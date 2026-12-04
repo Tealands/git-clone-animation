@@ -1,0 +1,9 @@
+{
+  "files.exclude": {
+    ".bin": true,
+    "ShigersPage": true,
+    "course": true,
+    "private-website": true,
+    "RE-Skator": true
+  }
+}

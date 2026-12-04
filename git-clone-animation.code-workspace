@@ -1,0 +1,32 @@
+{
+  "folders": [
+    {
+      "path": ".",
+      "name": "01 - git-clone-animation (repo root)"
+    },
+    {
+      "path": ".bin",
+      "name": "90 - Ignored - .bin"
+    },
+    {
+      "path": "assets",
+      "name": "91 - Ignored - assets"
+    },
+    {
+      "path": "course",
+      "name": "92 - Ignored - course"
+    },
+    {
+      "path": "private-website",
+      "name": "93 - Ignored - private-website"
+    },
+    {
+      "path": "ShigersPage",
+      "name": "94 - Ignored - ShigersPage"
+    },
+    {
+      "path": "RE-Skator",
+      "name": "95 - Ignored - RE-Skator"
+    }
+  ]
+}

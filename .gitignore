@@ -1,3 +1,10 @@
 /*
-!/git-clone-animation/
 !/.gitignore
+!/README.md
+!/gc1.ps1
+!/gc1.sh
+!/gc2.ps1
+!/gc2.sh
+!/git-clone-animation.code-workspace
+!/.vscode/
+!/assets
