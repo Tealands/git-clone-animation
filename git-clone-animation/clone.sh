@@ -39,7 +39,7 @@ handle_signal() {
 trap 'handle_signal INT' INT
 trap 'handle_signal TERM' TERM
 
-c++ -std=c++11 -O2 "$script_dir/assets/animation.cpp" -o "$animation_bin"
+c++ -std=c++11 -O2 "$script_dir/animation.cpp" -o "$animation_bin"
 chmod +x "$animation_bin"
 
 git clone "$@" >"$clone_log" 2>&1 &
@@ -47,8 +47,8 @@ clone_pid=$!
 animation_status=0
 
 if [[ -t 1 ]]; then
-  "$animation_bin" "$script_dir/assets/sound/maou_se_magical01.mp3" \
-    "$script_dir/assets/animation.json" &
+  "$animation_bin" "$script_dir/sound/maou_se_magical01.mp3" \
+    "$script_dir/animation.json" &
   animation_pid=$!
 
   while kill -0 "$clone_pid" 2>/dev/null; do
