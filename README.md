@@ -15,6 +15,14 @@ PowerShellでは`gc1.ps1`を使います。既定では`assets/clone_animation.j
 .\gc1.ps1 <リポジトリのURL> [-TargetDir <保存先>] [-AnimCmd <実行ファイル>]
 ```
 
+リポジトリのルートで実行します。たとえば、次のコマンドは現在のディレクトリにクローンします。
+
+```powershell
+.\gc1.ps1 https://github.com/ユーザー名/リポジトリ名.git
+```
+
+`-TargetDir`を指定すると、現在のディレクトリ内の指定したフォルダーにクローンします。
+
 **想定する使い方:** ワークスペースへの登録は不要で、通常の`git clone`と同じ場所にリポジトリだけを取得したい場合に使います。
 
 ## gc2: クローンしてワークスペースに登録
@@ -31,15 +39,19 @@ PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース�
 .\gc2.ps1 <リポジトリのURL> [-TargetDir <ワークスペース名>] [-AnimCmd <実行ファイル>]
 ```
 
-**想定する使い方:** このプロジェクトの隣に複数のリポジトリを配置し、VS Codeのマルチルートワークスペースでまとめて扱いたい場合に使います。登録スクリプトの実行時に、存在しないフォルダの登録と対応する`files.exclude`設定も整理されます。
+リポジトリのルートで実行します。クローン先はこのスクリプトがあるディレクトリです。たとえば、次のコマンドはリポジトリ名をワークスペース名として使います。
 
-すでにクローン済みのリポジトリを登録する場合は、次のコマンドを使います。リポジトリをこのプロジェクト直下へ移動し、ワークスペースとファイル除外設定に追加します。
-
-```bash
-./workspace.sh <クローン済みリポジトリのパス> [ワークスペース名]
+```powershell
+.\gc2.ps1 https://github.com/ユーザー名/リポジトリ名.git
 ```
 
-## gp.sh: コミットしてpush
+`-TargetDir`でワークスペース名を指定できます。実行後、ワークスペースと`.vscode/settings.json`が更新されます。
+
+**想定する使い方:** このプロジェクトの隣に複数のリポジトリを配置し、VS Codeのマルチルートワークスペースでまとめて扱いたい場合に使います。登録スクリプトの実行時に、存在しないフォルダの登録と対応する`files.exclude`設定も整理されます。
+
+すでにクローン済みのリポジトリを登録するPowerShellスクリプトは、現在このリポジトリにはありません。また、上記の`workspace.sh`も収録されていないため実行できません。新しいリポジトリをクローンして登録する場合は`gc2.ps1`を使ってください。
+
+## gp.sh / gp.ps1: コミットしてpush
 
 ```bash
 ./gp.sh <コミットメッセージ>
@@ -49,6 +61,32 @@ PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース�
 
 ```bash
 ./gp.sh --animation assets/clone_animation.json commit words
+```
+
+PowerShellでは`gp.ps1`を使います。WSLのUbuntuで`gp.sh`を実行するため、既定のアニメーションとBGMも再生されます。WSLにC++11対応コンパイラ、`ffplay`、`mpg123`、`mpv`、`cvlc`のいずれか、およびGitが必要です。PowerShellで対象リポジトリのルートに移動して実行してください。
+
+```powershell
+.\gp.ps1 <コミットメッセージ>
+```
+
+複数の単語をコミットメッセージにする場合は、空白区切りで指定できます。
+
+```powershell
+.\gp.ps1 commit words
+```
+
+別のJSONを使う場合は`-Animation`で指定します。
+
+```powershell
+.\gp.ps1 -Animation .\assets\clone_animation.json commit words
+```
+
+WSL内のGitにコミット用の`user.name`と`user.email`が設定されている必要があります。WSLを使わずにPowerShellからGit操作だけ行う場合は、対象リポジトリのルートで次を実行してください（アニメーションとBGMは再生されません）。
+
+```powershell
+git add .
+git commit -m "コミットメッセージ"
+git push
 ```
 
 ## アニメーションの仕様
@@ -71,15 +109,30 @@ PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース�
 
 ターミナル上ではクローン中にコマを表示し、JSONで指定したBGMを同時に再生します。実行にはC++11対応の`c++`コンパイラと、`ffplay`、`mpg123`、`mpv`、`cvlc`のいずれかが必要です。Ctrl+Cで中断すると、クローン・アニメーション・BGMを停止します。
 
-WindowsのPowerShell版も同じJSON形式で複数行と行ごとの色を表示します（BGMは再生しません）。
+Windowsの`gc1.ps1`と`gc2.ps1`も同じJSON形式で複数行と行ごとの色を表示します（これらのクローンアニメーションではBGMは再生しません）。`gp.ps1`はWSL経由で実行し、BGMを再生します。
 
-assetsに移動して、`animation.cpp`をコンパイルします。
+PowerShellからは`gc1.ps1`または`gc2.ps1`を実行してください。これらのスクリプトはC++版を使わず、PowerShellでクローン中のアニメーションを表示します。スクリプトの実行が実行ポリシーでブロックされた場合は、現在のPowerShellプロセスだけ一時的に許可できます。
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+`animation.cpp`はLinux/POSIX向けのため、PowerShell上で直接コンパイル・実行できません。WindowsでC++版を使う場合は、WSLのUbuntuで実行します。WSLとC++11対応コンパイラが必要です。リポジトリのルートで次を実行してください。
+
 ```bash
 cd assets
 g++ -std=c++11 -o animation animation.cpp
 ./animation clone_animation.json
 cd ..
 ```
+
+```powershell
+$assetsPath = (Resolve-Path .\assets).Path
+$wslAssetsPath = wsl --exec wslpath -a "$assetsPath"
+wsl bash -lc "cd `"$wslAssetsPath`" && g++ -std=c++11 -o animation animation.cpp && ./animation clone_animation.json"
+```
+
+この方法では、WSL内でアニメーションとBGMを再生します。終了するにはCtrl+Cを押してください。
 
 ## 参考
 - https://azisava.sakura.ne.jp/programming/0013.html
