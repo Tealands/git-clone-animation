@@ -5,10 +5,6 @@
                         "name":  "01 - git-clone-animation (repo root)"
                     },
                     {
-                        "path":  "assets",
-                        "name":  "91 - Ignored - assets"
-                    },
-                    {
                         "path":  "sample-movie",
                         "name":  "92 - Ignored - sample-movie"
                     },
