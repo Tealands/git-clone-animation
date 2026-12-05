@@ -520,8 +520,7 @@ pid_t start_audio_player(const char* audio_file) {
             std::perror("Could not open /dev/null for audio player output");
             _exit(1);
         }
-        if (dup2(null_output, STDOUT_FILENO) == -1
-            || dup2(null_output, STDERR_FILENO) == -1) {
+        if (dup2(null_output, STDOUT_FILENO) == -1) {
             std::perror("Could not redirect audio player output");
             _exit(1);
         }

@@ -5,12 +5,21 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 animation_json="$script_dir/assets/push_animation.json"
 push_command=${GP_PUSH_COMMAND:-git}
 push_repo=${GP_PUSH_REPO_PATH:-}
+git_repo=${GP_GIT_REPO_PATH:-$push_repo}
 
 run_push() {
   if [[ -n $push_repo ]]; then
     "$push_command" -C "$push_repo" push
   else
     "$push_command" push
+  fi
+}
+
+git_in_repo() {
+  if [[ -n $git_repo ]]; then
+    git -C "$git_repo" "$@"
+  else
+    git "$@"
   fi
 }
 
@@ -65,14 +74,20 @@ handle_signal() {
 trap 'handle_signal INT' INT
 trap 'handle_signal TERM' TERM
 
-c++ -std=c++11 -O2 "$script_dir/assets/animation.cpp" -o "$animation_bin"
-chmod +x "$animation_bin"
+animation_available=0
+if command -v c++ >/dev/null 2>&1; then
+  c++ -std=c++11 -O2 "$script_dir/assets/animation.cpp" -o "$animation_bin"
+  chmod +x "$animation_bin"
+  animation_available=1
+else
+  printf 'C++ compiler not found; continuing without animation. Install g++ to enable animation.\n' >&2
+fi
 
-git add .
-git commit -m "$*"
+git_in_repo add .
+git_in_repo commit -m "$*"
 
 animation_status=0
-if [[ -t 1 ]]; then
+if [[ -t 1 && $animation_available -eq 1 ]]; then
   run_push >"$push_log" 2>&1 &
   push_pid=$!
   "$animation_bin" "$animation_json" &

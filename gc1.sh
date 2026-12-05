@@ -39,15 +39,21 @@ handle_signal() {
 trap 'handle_signal INT' INT
 trap 'handle_signal TERM' TERM
 
-c++ -std=c++11 -O2 "$script_dir/.git-clone-animation/animation.cpp" -o "$animation_bin"
-chmod +x "$animation_bin"
+animation_available=0
+if command -v c++ >/dev/null 2>&1; then
+  c++ -std=c++11 -O2 "$script_dir/assets/animation.cpp" -o "$animation_bin"
+  chmod +x "$animation_bin"
+  animation_available=1
+else
+  printf 'C++ compiler not found; cloning without animation. Install g++ to enable animation.\n' >&2
+fi
 
 git clone "$@" >"$clone_log" 2>&1 &
 clone_pid=$!
 animation_status=0
 
-if [[ -t 1 ]]; then
-  "$animation_bin" "$script_dir/.git-clone-animation/clone_animation.json" &
+if [[ -t 1 && $animation_available -eq 1 ]]; then
+  "$animation_bin" "$script_dir/assets/clone_animation.json" &
   animation_pid=$!
 
   while kill -0 "$clone_pid" 2>/dev/null; do

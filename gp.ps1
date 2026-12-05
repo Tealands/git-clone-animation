@@ -68,6 +68,7 @@ $scriptContent = $scriptContent.Replace(
 )
 $scriptContent = "export GP_PUSH_COMMAND=$(ConvertTo-BashLiteral $wslGitPath)`n$scriptContent"
 $scriptContent = "export GP_PUSH_REPO_PATH=$(ConvertTo-BashLiteral $repoPath)`n$scriptContent"
+$scriptContent = "export GP_GIT_REPO_PATH=$(ConvertTo-BashLiteral $wslRepoPath)`n$scriptContent"
 
 $scriptArguments = @()
 if (-not [string]::IsNullOrWhiteSpace($Animation)) {

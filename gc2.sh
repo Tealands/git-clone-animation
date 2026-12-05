@@ -58,14 +58,20 @@ handle_signal() {
 trap 'handle_signal INT' INT
 trap 'handle_signal TERM' TERM
 
-c++ -std=c++11 -O2 "$script_dir/assets/animation.cpp" -o "$animation_bin"
-chmod +x "$animation_bin"
+animation_available=0
+if command -v c++ >/dev/null 2>&1; then
+  c++ -std=c++11 -O2 "$script_dir/assets/animation.cpp" -o "$animation_bin"
+  chmod +x "$animation_bin"
+  animation_available=1
+else
+  printf 'C++ compiler not found; cloning without animation. Install g++ to enable animation.\n' >&2
+fi
 
 git clone -- "$repo_url" "$destination" >"$clone_log" 2>&1 &
 clone_pid=$!
 animation_status=0
 
-if [[ -t 1 ]]; then
+if [[ -t 1 && $animation_available -eq 1 ]]; then
   "$animation_bin" "$script_dir/assets/clone_animation.json" &
   animation_pid=$!
 
@@ -94,7 +100,79 @@ if ((clone_status != 0)); then
   exit "$clone_status"
 fi
 
-"$script_dir/workspace.sh" "$destination" "$workspace_name"
+workspace_path="$script_dir/git-clone-animation.code-workspace"
+settings_path="$script_dir/.vscode/settings.json"
+mkdir -p "$(dirname -- "$settings_path")"
+
+if [[ ! -f $workspace_path ]]; then
+  if [[ -f $script_dir/git-clone-animation-example.code-workspace ]]; then
+    cp "$script_dir/git-clone-animation-example.code-workspace" "$workspace_path"
+  else
+    printf '{\n    "folders": [\n        { "path": ".", "name": "01 - git-clone-animation (repo root)" }\n    ]\n}\n' >"$workspace_path"
+  fi
+fi
+if [[ ! -f $settings_path ]]; then
+  if [[ -f $script_dir/.vscode/settings-example.json ]]; then
+    cp "$script_dir/.vscode/settings-example.json" "$settings_path"
+  else
+    printf '{\n    "files.exclude": {}\n}\n' >"$settings_path"
+  fi
+fi
+
+python3 - "$workspace_path" "$settings_path" "$workspace_name" <<'PY'
+import json
+import sys
+
+workspace_path, settings_path, workspace_name = sys.argv[1:]
+
+with open(workspace_path, "r", encoding="utf-8") as f:
+    workspace = json.load(f)
+with open(settings_path, "r", encoding="utf-8") as f:
+    settings = json.load(f)
+
+folders = workspace.setdefault("folders", [])
+workspace_dir = __import__("os").path.dirname(workspace_path)
+removed_paths = []
+existing_folders = []
+for folder in folders:
+    path = folder.get("path")
+    if not isinstance(path, str) or not path:
+        continue
+    target = path if __import__("os").path.isabs(path) else __import__("os").path.join(workspace_dir, path)
+    if path == "." or __import__("os").path.isdir(target):
+        existing_folders.append(folder)
+    else:
+        removed_paths.append(path)
+folders[:] = existing_folders
+
+excludes = settings.setdefault("files.exclude", {})
+for removed_path in removed_paths:
+    excludes.pop(removed_path, None)
+
+if not any(folder.get("path") == workspace_name for folder in folders):
+    sequence = 89
+    for folder in folders:
+        name = folder.get("name", "")
+        if name[:2].isdigit():
+            try:
+                sequence = max(sequence, int(name.split(" ", 1)[0]))
+            except ValueError:
+                pass
+    folders.append({
+        "path": workspace_name,
+        "name": f"{sequence + 1:02d} - Ignored - {workspace_name}",
+    })
+
+excludes = settings.setdefault("files.exclude", {})
+excludes[workspace_name] = True
+
+with open(workspace_path, "w", encoding="utf-8", newline="\n") as f:
+    json.dump(workspace, f, ensure_ascii=False, indent=4)
+    f.write("\n")
+with open(settings_path, "w", encoding="utf-8", newline="\n") as f:
+    json.dump(settings, f, ensure_ascii=False, indent=4)
+    f.write("\n")
+PY
 
 if ((animation_status != 0)); then
   printf 'Animation exited with status %d\n' "$animation_status" >&2
