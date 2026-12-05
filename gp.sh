@@ -3,6 +3,16 @@ set -euo pipefail
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 animation_json="$script_dir/assets/push_animation.json"
+push_command=${GP_PUSH_COMMAND:-git}
+push_repo=${GP_PUSH_REPO_PATH:-}
+
+run_push() {
+  if [[ -n $push_repo ]]; then
+    "$push_command" -C "$push_repo" push
+  else
+    "$push_command" push
+  fi
+}
 
 if (($# > 0)) && [[ $1 == "--animation" ]]; then
   if (($# < 2)); then
@@ -63,7 +73,7 @@ git commit -m "$*"
 
 animation_status=0
 if [[ -t 1 ]]; then
-  git push >"$push_log" 2>&1 &
+  run_push >"$push_log" 2>&1 &
   push_pid=$!
   "$animation_bin" "$animation_json" &
   animation_pid=$!
@@ -85,7 +95,7 @@ if [[ -t 1 ]]; then
   fi
   animation_pid=
 else
-  if git push >"$push_log" 2>&1; then
+  if run_push >"$push_log" 2>&1; then
     push_status=0
   else
     push_status=$?

@@ -63,7 +63,7 @@ PowerShellでは`gc2.ps1`を使います。`-TargetDir`でワークスペース�
 ./gp.sh --animation assets/clone_animation.json commit words
 ```
 
-PowerShellでは`gp.ps1`を使います。WSLのUbuntuで`gp.sh`を実行するため、既定のアニメーションとBGMも再生されます。WSLにC++11対応コンパイラ、`ffplay`、`mpg123`、`mpv`、`cvlc`のいずれか、およびGitが必要です。PowerShellで対象リポジトリのルートに移動して実行してください。
+PowerShellでは`gp.ps1`を使います。変更の追加とコミットはWSLのGitで行い、pushだけWindows版Git（`git.exe`）で実行します。これにより、push時はWindows側の認証情報が使われます。WSLにはC++11対応コンパイラ、`ffplay`、`mpg123`、`mpv`、`cvlc`のいずれか、およびGitが必要です。コミット用の`user.name`と`user.email`はWSL側のGitにも設定してください。PowerShellで対象リポジトリのルートに移動して実行します。
 
 ```powershell
 .\gp.ps1 <コミットメッセージ>
@@ -81,7 +81,7 @@ PowerShellでは`gp.ps1`を使います。WSLのUbuntuで`gp.sh`を実行する�
 .\gp.ps1 -Animation .\assets\clone_animation.json commit words
 ```
 
-WSL内のGitにコミット用の`user.name`と`user.email`が設定されている必要があります。WSLを使わずにPowerShellからGit操作だけ行う場合は、対象リポジトリのルートで次を実行してください（アニメーションとBGMは再生されません）。
+WSLを使わずにPowerShellからGit操作だけ行う場合は、対象リポジトリのルートで次を実行してください（アニメーションとBGMは再生されません）。
 
 ```powershell
 git add .

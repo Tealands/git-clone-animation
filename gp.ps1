@@ -19,6 +19,12 @@ if ($null -eq $wslCommand) {
     throw "wsl.exe was not found on PATH."
 }
 
+$windowsGitCommand = Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -First 1
+if ($null -eq $windowsGitCommand) {
+    throw "Windows git.exe was not found on PATH."
+}
+
 $gpScriptPath = Join-Path $PSScriptRoot "gp.sh"
 if (-not (Test-Path -LiteralPath $gpScriptPath -PathType Leaf)) {
     throw "gp.sh was not found: $gpScriptPath"
@@ -42,6 +48,7 @@ function ConvertTo-WslPath {
 $repoPath = (Get-Location).Path
 $wslRepoPath = ConvertTo-WslPath $repoPath
 $wslScriptDir = ConvertTo-WslPath $PSScriptRoot
+$wslGitPath = ConvertTo-WslPath $windowsGitCommand.Source
 
 function ConvertTo-BashLiteral {
     param([Parameter(Mandatory = $true)][string]$Value)
@@ -59,6 +66,8 @@ $scriptContent = $scriptContent.Replace(
     $scriptDirAssignment,
     "script_dir=$(ConvertTo-BashLiteral $wslScriptDir)"
 )
+$scriptContent = "export GP_PUSH_COMMAND=$(ConvertTo-BashLiteral $wslGitPath)`n$scriptContent"
+$scriptContent = "export GP_PUSH_REPO_PATH=$(ConvertTo-BashLiteral $repoPath)`n$scriptContent"
 
 $scriptArguments = @()
 if (-not [string]::IsNullOrWhiteSpace($Animation)) {
