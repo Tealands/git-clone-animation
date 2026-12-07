@@ -1,24 +1,12 @@
 {
     "folders":  [
                     {
-                        "path":  ".",
-                        "name":  "01 - git-clone-animation (repo root)"
+                        "path":  "Example1",
+                        "name":  "1 - Ignored - Example1"
                     },
                     {
-                        "path":  "sample-movie",
-                        "name":  "92 - Ignored - sample-movie"
-                    },
-                    {
-                        "path":  "never-land",
-                        "name":  "94 - Ignored - never-land"
-                    },
-                    {
-                        "path":  "TodoApp",
-                        "name":  "95 - Ignored - TodoApp"
-                    },
-                    {
-                        "path":  "ShigersGame",
-                        "name":  "97 - Ignored - ShigersGame"
+                        "path":  "Example2",
+                        "name":  "2 - Ignored - Example2"
                     }
                 ]
 }

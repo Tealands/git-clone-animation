@@ -1,0 +1,12 @@
+{
+  "bgm": "sound/maou_se_magical01.mp3",
+  "frames": [
+    { "lines": [{ "text": "P", "color": "#FF6B6B" }] },
+    { "lines": [{ "text": " U", "color": "#FF6B6B" }] },
+    { "lines": [{ "text": "  L", "color": "#FF6B6B" }] },
+    { "lines": [{ "text": "   L", "color": "#FFD93D" }] },
+    { "lines": [{ "text": "    I", "color": "#FFD93D" }] },
+    { "lines": [{ "text": "     N", "color": "#FFD93D" }] },
+    { "lines": [{ "text": "      G", "color": "#FFD93D" }] }
+  ]
+}

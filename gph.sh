@@ -23,9 +23,23 @@ git_in_repo() {
   fi
 }
 
+if (($# > 0)) && [[ $1 == "--push-only" ]]; then
+  if (($# != 1)); then
+    printf 'Usage: %s --push-only\n' "${0##*/}" >&2
+    exit 2
+  fi
+  if run_push; then
+    exit 0
+  else
+    push_status=$?
+    printf 'Push failed. After fixing GitHub authentication, retry with: %s --push-only\n' "${0##*/}" >&2
+    exit "$push_status"
+  fi
+fi
+
 if (($# > 0)) && [[ $1 == "--animation" ]]; then
   if (($# < 2)); then
-    printf 'Usage: %s [--animation <json-file>] <commit message>\n' "${0##*/}" >&2
+    printf 'Usage: %s [--animation <json-file>] <commit message>\n       %s --push-only\n' "${0##*/}" "${0##*/}" >&2
     exit 2
   fi
   animation_json=$2
@@ -33,7 +47,7 @@ if (($# > 0)) && [[ $1 == "--animation" ]]; then
 fi
 
 if (($# == 0)); then
-  printf 'Usage: %s [--animation <json-file>] <commit message>\n' "${0##*/}" >&2
+  printf 'Usage: %s [--animation <json-file>] <commit message>\n       %s --push-only\n' "${0##*/}" "${0##*/}" >&2
   exit 2
 fi
 
@@ -119,6 +133,7 @@ fi
 
 cat "$push_log"
 if ((push_status != 0)); then
+  printf 'Push failed. The commit remains local; after fixing GitHub authentication, retry with: %s --push-only\n' "${0##*/}" >&2
   exit "$push_status"
 fi
 if ((animation_status != 0)); then
