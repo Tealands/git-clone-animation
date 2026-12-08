@@ -10,7 +10,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 if ($null -eq $CommitMessage -or $CommitMessage.Length -eq 0) {
-    throw "Usage: .\gp.ps1 [-Animation <json-file>] <commit message>"
+    throw "Usage: .\gph.ps1 [-Animation <json-file>] <commit message>"
 }
 
 $wslCommand = Get-Command wsl.exe -CommandType Application -ErrorAction SilentlyContinue |
@@ -25,9 +25,9 @@ if ($null -eq $windowsGitCommand) {
     throw "Windows git.exe was not found on PATH."
 }
 
-$gpScriptPath = Join-Path $PSScriptRoot "gp.sh"
-if (-not (Test-Path -LiteralPath $gpScriptPath -PathType Leaf)) {
-    throw "gp.sh was not found: $gpScriptPath"
+$gphScriptPath = Join-Path $PSScriptRoot "gph.sh"
+if (-not (Test-Path -LiteralPath $gphScriptPath -PathType Leaf)) {
+    throw "gph.sh was not found: $gphScriptPath"
 }
 
 function ConvertTo-WslPath {
@@ -56,11 +56,11 @@ function ConvertTo-BashLiteral {
     return "'" + $Value.Replace("'", "'\''") + "'"
 }
 
-$scriptContent = [System.IO.File]::ReadAllText($gpScriptPath)
+$scriptContent = [System.IO.File]::ReadAllText($gphScriptPath)
 $scriptContent = $scriptContent.Replace("`r`n", "`n").Replace("`r", "`n")
 $scriptDirAssignment = 'script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)'
 if (-not $scriptContent.Contains($scriptDirAssignment)) {
-    throw "Could not locate gp.sh script directory assignment."
+    throw "Could not locate gph.sh script directory assignment."
 }
 $scriptContent = $scriptContent.Replace(
     $scriptDirAssignment,

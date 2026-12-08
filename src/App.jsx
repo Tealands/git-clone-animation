@@ -4,6 +4,7 @@ import cloneAnimation from '../assets/clone_animation.json';
 import npmAnimation from '../assets/npm_animation.json';
 import pullAnimation from '../assets/pull_animation.json';
 import pushAnimation from '../assets/push_animation.json';
+import { getAnimationLineOffset, getAnimationTravel } from './animationLayout.js';
 import {
   ArrowDown,
   ArrowRight,
@@ -39,7 +40,7 @@ const modes = {
   },
   push: {
     label: 'PUSH',
-    command: './gp.sh "feat: update"',
+    command: './gph.sh "feat: update"',
     animation: pushAnimation,
     status: 'Pushing to origin... ',
   },
@@ -83,8 +84,8 @@ const commandDetails = {
   gp: {
     title: 'commit して push',
     description: '変更を git add . で追加して commit、そのまま push。認証エラーなら push だけ再試行できます。',
-    command: './gp.sh "コミットメッセージ"',
-    powershell: '.\\gp.ps1 <コミットメッセージ>',
+    command: './gph.sh "コミットメッセージ"',
+    powershell: '.\\gph.ps1 <コミットメッセージ>',
     number: '03',
     details: [
       '複数の引数は空白でつないでコミットメッセージにします。既定では assets/push_animation.json を使い、push 中にアニメーションを表示します。',
@@ -92,10 +93,10 @@ const commandDetails = {
       'WSL を使わず PowerShell から Git 操作だけ行う場合は、下の通常の Git コマンドを実行できます。この方法ではアニメーションと BGM は再生されません。',
     ],
     examples: [
-      { label: '複数語のメッセージ', description: '引数を空白でつないで commit', command: './gp.sh commit words' },
-      { label: 'アニメーションを指定', description: 'push_animation.json の代わりに別の JSON を使用', command: './gp.sh --animation assets/clone_animation.json commit words' },
-      { label: 'push のみ再試行', description: '認証エラーを直した後、commit を重ねず push', command: './gp.sh --push-only' },
-      { label: 'PowerShell で JSON を指定', description: 'WSL の Git と Windows の Git を併用', command: '.\\gp.ps1 -Animation .\\assets\\clone_animation.json commit words' },
+      { label: '複数語のメッセージ', description: '引数を空白でつないで commit', command: './gph.sh commit words' },
+      { label: 'アニメーションを指定', description: 'push_animation.json の代わりに別の JSON を使用', command: './gph.sh --animation assets/clone_animation.json commit words' },
+      { label: 'push のみ再試行', description: '認証エラーを直した後、commit を重ねず push', command: './gph.sh --push-only' },
+      { label: 'PowerShell で JSON を指定', description: 'WSL の Git と Windows の Git を併用', command: '.\\gph.ps1 -Animation .\\assets\\clone_animation.json commit words' },
       { label: 'PowerShell の Git のみ', description: 'アニメーションと BGM を使わない場合', command: 'git add .\ngit commit -m "コミットメッセージ"\ngit push' },
     ],
   },
@@ -129,6 +130,7 @@ function TerminalDemo() {
   const [playing, setPlaying] = useState(true);
   const demo = modes[mode];
   const frameCount = demo.animation.frames.length;
+  const totalTravel = getAnimationTravel(demo.animation);
 
   useEffect(() => {
     if (!playing) return undefined;
@@ -182,8 +184,12 @@ function TerminalDemo() {
           <div className="stage-label">{demo.label} / ANIMATION PREVIEW</div>
           <div className="animation-word" key={`${mode}-${frame}`}>
             {demo.animation.frames[frame].lines.map((line, index) => (
-              <span className="animation-line" key={index}>
-                <span style={{ color: line.color }}>{line.text}</span>
+              <span
+                className="animation-line"
+                key={index}
+                style={{ transform: `translateX(${getAnimationLineOffset(line.text, totalTravel)}ch)` }}
+              >
+                <span style={{ color: line.color }}>{line.text.trimStart()}</span>
                 {index === demo.animation.frames[frame].lines.length - 1 && <span className="cursor-block" />}
               </span>
             ))}
@@ -257,7 +263,7 @@ function App() {
             <article className="feature-item">
               <span className="feature-number">02</span><div className="feature-icon icon-coral"><ArrowRight size={21} /></div>
               <h3>commit して push</h3><p>変更の追加から push までをひとまとめに。認証エラーのあとも、コミットを重ねず push だけ再試行できます。</p>
-              <code>gp.sh · gp.ps1</code>
+              <code>gph.sh · gph.ps1</code>
             </article>
             <article className="feature-item">
               <span className="feature-number">03</span><div className="feature-icon icon-yellow"><Music2 size={21} /></div>
@@ -284,7 +290,7 @@ function App() {
               <div className="code-row"><code>{command.command}</code><CopyButton value={command.command} label="コピー" /></div>
               <div className="powershell-label">POWERSHELL</div>
               <div className="code-row powershell-row"><code>{command.powershell}</code><CopyButton value={command.powershell} label="コピー" /></div>
-              {selectedCommand === 'gp' && <div className="retry-note"><span>?</span><code>./gp.sh --push-only</code><span>認証エラーの後に push だけ再試行</span></div>}
+              {selectedCommand === 'gp' && <div className="retry-note"><span>?</span><code>./gph.sh --push-only</code><span>認証エラーの後に push だけ再試行</span></div>}
               <details className="command-extra">
                 <summary>詳しい動作と実行例</summary>
                 <div className="command-details">
@@ -327,7 +333,7 @@ function App() {
                 <li><span>音声プレイヤー</span><span>ffplay / mpg123 / mpv / cvlc</span></li>
               </ul>
               <div className="fallback-note"><span className="fallback-mark">!</span><p>コンパイラがない場合はアニメーションを省略して clone / commit / push を続行します。BGM プレイヤーがない場合も Git 操作には影響しません。Ubuntu では sudo apt install g++ で導入できます。Ctrl+C で中断すると Git 操作・アニメーション・BGM を停止します。</p></div>
-              <div className="windows-note"><b>Windows</b><p>gc1.ps1 / gc2.ps1 は PowerShell で同じ JSON の複数行・行ごとの色を表示し、クローン時は BGM を再生しません。gp.ps1 は WSL 経由で実行し、BGM を再生します。WSL には Git、C++11 コンパイラ、音声プレイヤーが必要です。</p></div>
+              <div className="windows-note"><b>Windows</b><p>gc1.ps1 / gc2.ps1 は PowerShell で同じ JSON の複数行・行ごとの色を表示し、クローン時は BGM を再生しません。gph.ps1 は WSL 経由で実行し、BGM を再生します。WSL には Git、C++11 コンパイラ、音声プレイヤーが必要です。</p></div>
               <details className="manual-run">
                 <summary>アニメーションを単体で実行する</summary>
                 <p>PowerShell スクリプトが実行ポリシーでブロックされた場合は、現在のプロセスだけ一時的に許可できます。</p>

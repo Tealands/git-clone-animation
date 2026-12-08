@@ -1,6 +1,8 @@
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
+!/index.html
 !/package.json
 !/package-lock.json
 !/vite.config.js

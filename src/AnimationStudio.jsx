@@ -11,6 +11,7 @@ import {
   Upload,
 } from 'lucide-react';
 import defaultAnimation from '../assets/clone_animation.json';
+import { getAnimationLineOffset, getAnimationTravel } from './animationLayout.js';
 
 function cloneAnimationData(animation) {
   return {
@@ -40,13 +41,28 @@ function validateAnimation(animation) {
   );
 }
 
+function getAnimationFileName(name) {
+  const baseName = name.trim().replace(/\.json$/i, '');
+  const hasInvalidCharacters = /[<>:"|?*\u0000-\u001f]/.test(baseName)
+    || baseName.includes('/')
+    || baseName.includes('\\');
+  const isReservedName = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(baseName);
+
+  if (!baseName || hasInvalidCharacters || /[. ]$/.test(baseName) || isReservedName) {
+    return null;
+  }
+  return `${baseName}.json`;
+}
+
 export default function AnimationStudio() {
   const [animation, setAnimation] = useState(() => cloneAnimationData(defaultAnimation));
+  const [animationName, setAnimationName] = useState('custom_animation');
   const [activeFrame, setActiveFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [notice, setNotice] = useState('');
   const fileInputRef = useRef(null);
   const frame = animation.frames[activeFrame] ?? animation.frames[0];
+  const totalTravel = getAnimationTravel(animation);
   const jsonOutput = `${JSON.stringify(animation, null, 2)}\n`;
 
   useEffect(() => {
@@ -120,14 +136,19 @@ export default function AnimationStudio() {
       setNotice('BGM パスと各行の色を確認してください。');
       return;
     }
+    const fileName = getAnimationFileName(animationName);
+    if (!fileName) {
+      setNotice('ファイル名を確認してください。');
+      return;
+    }
     const blob = new Blob([jsonOutput], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'custom_animation.json';
+    link.download = fileName;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice('custom_animation.json を保存しました。');
+    setNotice(`${fileName} を保存しました。`);
   }
 
   async function copyJson() {
@@ -148,6 +169,7 @@ export default function AnimationStudio() {
         throw new Error('JSON の形式を確認してください。');
       }
       setAnimation(cloneAnimationData(imported));
+      setAnimationName(file.name.replace(/\.json$/i, ''));
       setActiveFrame(0);
       setPlaying(false);
       setNotice(`${file.name} を読み込みました。`);
@@ -160,6 +182,7 @@ export default function AnimationStudio() {
 
   function resetAnimation() {
     setAnimation(cloneAnimationData(defaultAnimation));
+    setAnimationName('custom_animation');
     setActiveFrame(0);
     setPlaying(false);
     setNotice('');
@@ -185,6 +208,11 @@ export default function AnimationStudio() {
           <label className="studio-bgm-field">
             <span>BGM PATH</span>
             <input value={animation.bgm} onChange={(event) => setAnimation((current) => ({ ...current, bgm: event.target.value }))} placeholder="sound/track.mp3" />
+          </label>
+          <label className="studio-name-field">
+            <span>FILE NAME</span>
+            <input value={animationName} onChange={(event) => { setAnimationName(event.target.value); setNotice(''); }} aria-label="アニメーション名" placeholder="my_animation" />
+            <small>この名前で JSON ファイルを保存します（.json）。</small>
           </label>
 
           <div className="frame-strip" role="tablist" aria-label="アニメーションフレーム">
@@ -240,7 +268,13 @@ export default function AnimationStudio() {
                 <div className="stage-label">CUSTOM ANIMATION</div>
                 <div className="animation-word studio-word" key={`${activeFrame}-${playing}`}>
                   {frame.lines.map((line, index) => (
-                    <span className="animation-line" key={index}><span style={{ color: line.color }}>{line.text || ' '}</span></span>
+                    <span
+                      className="animation-line"
+                      key={index}
+                      style={{ transform: `translateX(${getAnimationLineOffset(line.text, totalTravel)}ch)` }}
+                    >
+                      <span style={{ color: line.color }}>{line.text.trimStart() || ' '}</span>
+                    </span>
                   ))}
                 </div>
                 <div className="stage-caption">{animation.bgm || 'BGM path is required'}</div>
