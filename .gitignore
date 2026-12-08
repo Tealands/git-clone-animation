@@ -11,6 +11,7 @@
 !/gc1.ps1
 !/sh/
 !/sh/*.sh
+!/chmod.sh
 !/gc2.ps1
 !/ca.ps1
 !/gph.ps1

@@ -12,6 +12,7 @@ npm run dev
 **WindowsかLinuxであること**
 Windowsの場合はWSL（Windows Subsystem for Linux）が必要です。
 
+**改行はLFであること**
 - Git
 - Node.js 18以降
 - npm
@@ -24,7 +25,7 @@ Windowsの場合はWSL（Windows Subsystem for Linux）が必要です。
 リポジトリを `~/.local/git-clone-animation` に置き、WSLで一度だけ次を実行します。
 
 ```bash
-bash ~/.local/git-clone-animation/sh/chmod.sh
+bash ~/.local/git-clone-animation/chmod.sh
 source ~/.bashrc
 ```
 
@@ -33,7 +34,7 @@ source ~/.bashrc
 登録が完了すると、`sh/sh.json` に登録されたスクリプトの実行コマンド一覧を表示します。
 
 ```
-Registered 7 shell scripts in /home/ユーザー名/.local/git-clone-animation/sh.
+Registered 6 shell scripts in /home/ユーザー名/.local/git-clone-animation/sh.
 Run "source ~/.bashrc" to use them from any directory:
 bash ~/.local/git-clone-animation/sh/ca.sh
 bash ~/.local/git-clone-animation/sh/gc1.sh
@@ -48,5 +49,5 @@ source ~/.bashrc
 
 端末から実行すると、登録中に `assets/chmod_animation.json` の `CREATING` アニメーションが一巡します。C++コンパイラがない場合や出力が端末でない場合は、アニメーションを省略して登録します。
 
-新しいスクリプトを追加したあとは `bash ~/.local/git-clone-animation/sh/chmod.sh` を再実行して実行権限を更新してください。
+新しいスクリプトを追加したあとは `bash ~/.local/git-clone-animation/chmod.sh` を再実行して実行権限を更新してください。
 

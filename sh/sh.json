@@ -1,7 +1,6 @@
 {
   "scripts": [
     "ca.sh",
-    "chmod.sh",
     "gc1.sh",
     "gc2.sh",
     "gph.sh",

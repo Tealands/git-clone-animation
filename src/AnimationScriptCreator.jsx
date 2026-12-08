@@ -121,7 +121,7 @@ export default function AnimationScriptCreator({
         `${JSON.stringify(updatedRegistry, null, 2)}\n`,
         'application/json',
       );
-      setNotice(`${files[0].path}、${files[1].path}、${files[2].path}、sh/sh.json をリポジトリに保存しました。WSLから使うには bash sh/chmod.sh を実行し、source ~/.bashrc を実行してください。`);
+      setNotice(`${files[0].path}、${files[1].path}、${files[2].path}、sh/sh.json をリポジトリに保存しました。WSLから使うには bash chmod.sh を実行し、source ~/.bashrc を実行してください。`);
     } catch (error) {
       if (error.name !== 'AbortError') {
         setNotice(`保存に失敗しました: ${error.message} 必要に応じて追加されたファイルを確認してください。`);
@@ -138,7 +138,7 @@ export default function AnimationScriptCreator({
     }
     files.forEach((file) => downloadFile(file.name, file.content, file.type));
     downloadFile('sh.json', registryContent, 'application/json');
-    setNotice('4ファイルをダウンロードしました。表示されたパスに配置後、bash sh/chmod.sh と source ~/.bashrc を実行してください。');
+    setNotice('4ファイルをダウンロードしました。表示されたパスに配置後、bash chmod.sh と source ~/.bashrc を実行してください。');
   }
 
   function submit(event) {
@@ -208,7 +208,7 @@ export default function AnimationScriptCreator({
             </details>
             <div className="script-run-note">
               <strong>WSLで初回登録</strong>
-              <code>bash sh/chmod.sh</code>
+              <code>bash chmod.sh</code>
               <code>source ~/.bashrc</code>
               <strong>実行例</strong>
               <code>{quoteShellCommand(`${baseName}.sh`)}</code>

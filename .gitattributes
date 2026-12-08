@@ -1,1 +1,2 @@
 /sh/*.sh text eol=lf
+/chmod.sh text eol=lf

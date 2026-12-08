@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-repo_dir=$(cd -- "$script_dir/.." && pwd -P)
-registry_path="$script_dir/sh.json"
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+sh_dir="$repo_dir/sh"
+registry_path="$sh_dir/sh.json"
 bashrc_path="${HOME:?}/.bashrc"
 
 if ! command -v python3 >/dev/null 2>&1; then
@@ -11,7 +11,7 @@ if ! command -v python3 >/dev/null 2>&1; then
   exit 127
 fi
 
-script_names=$(python3 - "$registry_path" "$script_dir" "$repo_dir" <<'PY'
+script_names=$(python3 - "$registry_path" "$sh_dir" "$repo_dir" <<'PY'
 import json
 import os
 import sys
@@ -91,7 +91,7 @@ fi
 script_count=0
 while IFS= read -r script_name; do
   [[ -n $script_name ]] || continue
-  chmod +x "$script_dir/$script_name"
+  chmod +x "$sh_dir/$script_name"
   ((script_count += 1))
 done <<< "$script_names"
 
@@ -100,7 +100,7 @@ start_marker='# >>> git-clone-animation PATH >>>'
 if ! grep -Fqx -- "$start_marker" "$bashrc_path"; then
   {
     printf '\n%s\n' "$start_marker"
-    printf '_GIT_CLONE_ANIMATION_SH_DIR=%q\n' "$script_dir"
+    printf '_GIT_CLONE_ANIMATION_SH_DIR=%q\n' "$sh_dir"
     printf 'case ":$PATH:" in\n'
     printf '  *:"$_GIT_CLONE_ANIMATION_SH_DIR":*) ;;\n'
     printf '  *) export PATH="$_GIT_CLONE_ANIMATION_SH_DIR:$PATH" ;;\n'
@@ -119,16 +119,15 @@ if [[ -n $animation_pid ]]; then
   animation_pid=
 fi
 
-display_dir=$script_dir
-if [[ $script_dir == "$HOME"/* ]]; then
-  display_dir="~${script_dir#"$HOME"}"
+display_dir=$sh_dir
+if [[ $sh_dir == "$HOME"/* ]]; then
+  display_dir="~${sh_dir#"$HOME"}"
 fi
 
-printf 'Registered %d shell scripts in %s.\n' "$script_count" "$script_dir"
+printf 'Registered %d shell scripts in %s.\n' "$script_count" "$sh_dir"
 printf 'Run "source ~/.bashrc" to use them from any directory:\n'
-self_name=${BASH_SOURCE[0]##*/}
 while IFS= read -r script_name; do
-  [[ -n $script_name && $script_name != "$self_name" ]] || continue
+  [[ -n $script_name ]] || continue
   printf 'bash %s/%s\n' "$display_dir" "$script_name"
 done <<< "$script_names"
 printf 'source ~/.bashrc\n'

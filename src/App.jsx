@@ -250,7 +250,7 @@ function App() {
   const commandNotes = isWindows ? command.windowsDetails : command.linuxDetails;
   const commandEnvironment = isWindows
     ? (selectedCommand === 'gp' ? 'PowerShell + WSL + Git for Windows' : 'PowerShell + Git for Windows')
-    : 'bash ./sh/chmod.sh && source ~/.bashrc';
+    : 'bash ./chmod.sh && source ~/.bashrc';
 
   return (
     <>
@@ -453,7 +453,7 @@ function App() {
                     </>
                   : <>
                       <p>WSL 内のどこからでも使うには、最初にシェルを登録します。</p>
-                      <pre><code>{'bash ~/.local/git-clone-animation/sh/chmod.sh\nsource ~/.bashrc\nca.sh assets/clone_animation.json'}</code></pre>
+                      <pre><code>{'bash ~/.local/git-clone-animation/chmod.sh\nsource ~/.bashrc\nca.sh assets/clone_animation.json'}</code></pre>
                       <p><code>chmod.sh</code> は <code>sh/sh.json</code> の登録スクリプトを実行可能にし、<code>sh/</code> を PATH に追加します。サイトで JSON を保存するとアニメーションが、JSON を追加すると対応するシェルも登録簿に反映されます。アニメーションを終了するには Ctrl+C を押してください。</p>
                     </>}
               </details>
