@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Download,
+  FilePlus,
   Pause,
   Play,
   Plus,
@@ -54,7 +55,7 @@ function getAnimationFileName(name) {
   return `${baseName}.json`;
 }
 
-export default function AnimationStudio() {
+export default function AnimationStudio({ onCreateScripts }) {
   const [animation, setAnimation] = useState(() => cloneAnimationData(defaultAnimation));
   const [animationName, setAnimationName] = useState('custom_animation');
   const [activeFrame, setActiveFrame] = useState(0);
@@ -151,6 +152,19 @@ export default function AnimationStudio() {
     setNotice(`${fileName} を保存しました。`);
   }
 
+  function createScripts() {
+    if (!validateAnimation(animation)) {
+      setNotice('BGM パスと各行の色を確認してください。');
+      return;
+    }
+    const fileName = getAnimationFileName(animationName);
+    if (!fileName) {
+      setNotice('ファイル名を確認してください。');
+      return;
+    }
+    onCreateScripts({ animationFileName: fileName, animationJson: jsonOutput });
+  }
+
   async function copyJson() {
     try {
       await navigator.clipboard.writeText(jsonOutput);
@@ -199,6 +213,7 @@ export default function AnimationStudio() {
           <input ref={fileInputRef} className="file-input-hidden" type="file" accept="application/json,.json" onChange={importJson} />
           <button className="studio-button studio-button-light" onClick={() => fileInputRef.current?.click()}><Upload size={15} /> JSON を開く</button>
           <button className="studio-button studio-button-primary" onClick={downloadJson}><Download size={15} /> JSON を保存</button>
+          <button className="studio-button studio-button-light" onClick={createScripts}><FilePlus size={15} /> JSON を追加</button>
         </div>
       </div>
 

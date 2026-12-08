@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AnimationStudio from './AnimationStudio.jsx';
+import AnimationScriptCreator from './AnimationScriptCreator.jsx';
 import cloneAnimation from '../assets/clone_animation.json';
 import npmAnimation from '../assets/npm_animation.json';
 import pullAnimation from '../assets/pull_animation.json';
@@ -205,25 +206,38 @@ function TerminalDemo() {
 
 function App() {
   const [selectedCommand, setSelectedCommand] = useState('gc1');
+  const [scriptDraft, setScriptDraft] = useState(null);
   const command = commandDetails[selectedCommand];
 
   return (
     <>
       <header className="site-header">
-        <a className="brand" href="#top" aria-label="git-clone-animation ホーム">
+        <a
+          className="brand"
+          href="#top"
+          aria-label="git-clone-animation ホーム"
+          onClick={(event) => {
+            if (scriptDraft) {
+              event.preventDefault();
+              setScriptDraft(null);
+            }
+          }}
+        >
           <span className="brand-mark"><i /><i /><i /></span>
           <span>git-clone<span className="brand-accent">-animation</span></span>
         </a>
-        <nav className="main-nav" aria-label="メインナビゲーション">
+        <nav className="main-nav" aria-label="メインナビゲーション" hidden={Boolean(scriptDraft)}>
           <a href="#features">できること</a>
           <a href="#commands">コマンド</a>
           <a href="#animation-studio">アニメーション作成</a>
           <a href="#requirements">仕様と環境</a>
         </nav>
-        <a className="header-cta" href="#commands">使い方を見る <ArrowRight size={15} /></a>
+        {scriptDraft
+          ? <button className="header-cta" onClick={() => setScriptDraft(null)}>編集に戻る <ArrowRight size={15} /></button>
+          : <a className="header-cta" href="#commands">使い方を見る <ArrowRight size={15} /></a>}
       </header>
 
-      <main id="top">
+      <main id="top" hidden={Boolean(scriptDraft)}>
         <section className="hero section-wrap">
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-dot" /> A TINY SHOW FOR YOUR TERMINAL</div>
@@ -310,7 +324,7 @@ function App() {
           </div>
         </section>
 
-        <AnimationStudio />
+        <AnimationStudio onCreateScripts={setScriptDraft} />
 
         <section className="details-section section-wrap" id="requirements">
           <div className="details-top">
@@ -355,7 +369,15 @@ function App() {
         </section>
       </main>
 
-      <footer className="site-footer section-wrap">
+      {scriptDraft && (
+        <AnimationScriptCreator
+          animationFileName={scriptDraft.animationFileName}
+          animationJson={scriptDraft.animationJson}
+          onBack={() => setScriptDraft(null)}
+        />
+      )}
+
+      <footer className="site-footer section-wrap" hidden={Boolean(scriptDraft)}>
         <a className="brand footer-brand" href="#top"><span className="brand-mark"><i /><i /><i /></span><span>git-clone<span className="brand-accent">-animation</span></span></a>
         <span>Terminal, with a little motion.</span>
         <a className="footer-link" href="#commands"><Github size={15} /> コマンドと仕様 <ArrowRight size={14} /></a>
