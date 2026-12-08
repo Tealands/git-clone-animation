@@ -119,5 +119,16 @@ if [[ -n $animation_pid ]]; then
   animation_pid=
 fi
 
+display_dir=$script_dir
+if [[ $script_dir == "$HOME"/* ]]; then
+  display_dir="~${script_dir#"$HOME"}"
+fi
+
 printf 'Registered %d shell scripts in %s.\n' "$script_count" "$script_dir"
-printf 'Run "source ~/.bashrc" to use them from any directory.\n'
+printf 'Run "source ~/.bashrc" to use them from any directory:\n'
+self_name=${BASH_SOURCE[0]##*/}
+while IFS= read -r script_name; do
+  [[ -n $script_name && $script_name != "$self_name" ]] || continue
+  printf 'bash %s/%s\n' "$display_dir" "$script_name"
+done <<< "$script_names"
+printf 'source ~/.bashrc\n'

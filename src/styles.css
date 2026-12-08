@@ -177,6 +177,22 @@ a { text-decoration: none; }
 .reference-links a { display: inline-flex; align-items: center; gap: 5px; color: #398785; }
 .reference-links a:hover { color: #17211f; }
 
+.workspace-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; color: #398785; font: 600 10px 'Noto Sans JP', sans-serif; }
+.workspace-link:hover { color: #17211f; }
+.workspace-section { padding-block: 85px 0; }
+.workspace-section h2 { margin: 14px 0 12px; font: 700 30px/1.45 'Noto Sans JP', sans-serif; }
+.workspace-intro, .workspace-steps p, .workspace-note { max-width: 800px; color: #68736e; font: 11px/1.9 'Noto Sans JP', sans-serif; }
+.workspace-steps { max-width: 800px; margin: 25px 0 0; padding-left: 22px; }
+.workspace-steps li { padding: 0 0 17px 7px; }
+.workspace-steps li::marker { color: #148f96; font: 600 12px var(--mono); }
+.workspace-steps h3 { margin: 0 0 7px; font: 700 14px 'Noto Sans JP', sans-serif; }
+.workspace-steps p { margin: 0 0 10px; }
+.workspace-steps p + p { margin-top: 10px; }
+.workspace-section p code { color: #168c91; font: 10px var(--mono); overflow-wrap: anywhere; }
+.workspace-code { align-items: flex-start; padding-block: 12px; }
+.workspace-code code { white-space: pre; }
+.workspace-note { margin: 0; padding: 12px; background: #edf0e9; }
+
 .studio-section { padding-block: 94px 99px; }
 .studio-heading { display: flex; justify-content: space-between; align-items: end; gap: 30px; }
 .studio-heading h2 { margin: 14px 0 0; font: 700 30px/1.45 'Noto Sans JP', sans-serif; }
@@ -379,6 +395,8 @@ a { text-decoration: none; }
   .feature-item p { min-height: 0; }
   .feature-item > code { margin-top: 8px; }
   .commands-section { padding-block: 66px 70px; }
+  .workspace-section { padding-top: 65px; }
+  .workspace-section h2 { font-size: 24px; }
   .studio-section { padding-block: 69px 74px; }
   .studio-heading { display: block; }
   .studio-heading h2 { font-size: 24px; }

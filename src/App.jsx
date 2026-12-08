@@ -122,6 +122,15 @@ const commandDetails = {
   },
 };
 
+const workspaceSetup = `New-Item -ItemType Directory -Force -Path .vscode | Out-Null
+if (-not (Test-Path -LiteralPath 'git-clone-animation.code-workspace')) {
+  Set-Content -LiteralPath 'git-clone-animation.code-workspace' -Value '{"folders":[]}' -Encoding UTF8
+}
+if (-not (Test-Path -LiteralPath '.vscode/settings.json')) {
+  Set-Content -LiteralPath '.vscode/settings.json' -Value '{}' -Encoding UTF8
+}`;
+const workspaceClone = '.\\gc2.ps1 https://github.com/user/repo.git -TargetDir my-project';
+
 function getDefaultPlatform() {
   return typeof navigator !== 'undefined' && /Windows/i.test(navigator.userAgent)
     ? 'windows'
@@ -361,9 +370,37 @@ function App() {
                 <span>{isWindows ? '実行環境' : 'WSLからどこでも使うため一度登録'}</span>
                 <code>{commandEnvironment}</code>
               </div>
+              {isWindows && selectedCommand === 'gc2' && <a className="workspace-link" href="#windows-workspace">workspace の使い方 <ArrowRight size={13} /></a>}
             </div>
           </div>
         </section>
+
+        {isWindows && (
+          <section className="workspace-section section-wrap" id="windows-workspace">
+            <p className="eyebrow section-eyebrow">WINDOWS / VS CODE WORKSPACE</p>
+            <h2>workspace の使い方</h2>
+            <p className="workspace-intro">VS Code のマルチルート workspace で、clone した複数のリポジトリを一つのウィンドウにまとめます。VS Code と Git for Windows を用意し、PowerShell でこのリポジトリのルートを開いてください。<code>gc2.ps1</code> の実行に WSL は必要ありません。</p>
+            <ol className="workspace-steps">
+              <li>
+                <h3>設定ファイルを準備する</h3>
+                <p>初回は次のコマンドで必要なファイルを作成します。既存のファイルは上書きしません。</p>
+                <div className="code-row workspace-code"><code>{workspaceSetup}</code><CopyButton value={workspaceSetup} /></div>
+              </li>
+              <li>
+                <h3>リポジトリを clone して追加する</h3>
+                <p>URL を取得したいリポジトリの URL に置き換えて実行します。<code>-TargetDir</code> は保存するフォルダー名で、省略するとリポジトリ名になります。</p>
+                <div className="code-row workspace-code"><code>{workspaceClone}</code><CopyButton value={workspaceClone} /></div>
+                <p>clone 先はこのリポジトリのルートです。成功すると workspace と <code>.vscode/settings.json</code> が更新されます。登録時には存在しないフォルダーの登録と対応する除外設定が整理されます。</p>
+                <p>実行ポリシーによりスクリプトがブロックされた場合は、<a className="workspace-link" href="#requirements">仕様と環境の「アニメーションを単体で実行する」</a>にある一時的な設定を参照してください。</p>
+              </li>
+              <li>
+                <h3>VS Code で workspace を開く</h3>
+                <p>VS Code の「ファイル」→「ファイルからワークスペースを開く...」から <code>git-clone-animation.code-workspace</code> を選択します。エクスプローラーに追加したリポジトリが表示されます。別のリポジトリを追加するには手順 2 を繰り返します。</p>
+              </li>
+            </ol>
+            <p className="workspace-note"><code>gc2.ps1</code> は新規 clone 用です。同名のフォルダーがすでにある場合は失敗します。既存フォルダーを追加する場合は、VS Code の「ファイル」→「フォルダーをワークスペースに追加...」を使い、ワークスペースを保存してください。</p>
+          </section>
+        )}
 
         <AnimationStudio onCreateScripts={setScriptDraft} />
 

@@ -30,10 +30,23 @@ source ~/.bashrc
 
 `sh/sh.json` に登録されたスクリプトが実行可能になり、`sh/` が PATH に追加されます。以降は `gc1.sh` や `ca.sh assets/clone_animation.json` のように、どのディレクトリからも実行できます。READMEサイトの「JSON を追加」で作成したスクリプトとアニメーションJSONも `sh/sh.json` に登録されます。
 
+登録が完了すると、`sh/sh.json` に登録されたスクリプトの実行コマンド一覧を表示します。
+
+```
+Registered 7 shell scripts in /home/ユーザー名/.local/git-clone-animation/sh.
+Run "source ~/.bashrc" to use them from any directory:
+bash ~/.local/git-clone-animation/sh/ca.sh
+bash ~/.local/git-clone-animation/sh/gc1.sh
+bash ~/.local/git-clone-animation/sh/gc2.sh
+bash ~/.local/git-clone-animation/sh/gph.sh
+bash ~/.local/git-clone-animation/sh/gpl.sh
+bash ~/.local/git-clone-animation/sh/nrd.sh
+source ~/.bashrc
+```
+
+一覧は `sh/sh.json` から生成されるため、新しいスクリプトを登録すると自動で反映されます。`source ~/.bashrc` を実行した後は、`bash` やパスを付けずに `gc1.sh` のようにそのまま実行できます。
+
 端末から実行すると、登録中に `assets/chmod_animation.json` の `CREATING` アニメーションが一巡します。C++コンパイラがない場合や出力が端末でない場合は、アニメーションを省略して登録します。
 
 新しいスクリプトを追加したあとは `bash ~/.local/git-clone-animation/sh/chmod.sh` を再実行して実行権限を更新してください。
 
-
-## 今後の追加要素
-- workspaceの使いかた
