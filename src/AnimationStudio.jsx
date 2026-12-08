@@ -12,7 +12,10 @@ import {
   Upload,
 } from 'lucide-react';
 import defaultAnimation from '../assets/clone_animation.json';
+import defaultShellRegistry from '../sh/sh.json';
 import { getAnimationLineOffset, getAnimationTravel } from './animationLayout.js';
+import downloadFile from './downloadFile.js';
+import { addShellRegistryEntries } from './shellRegistry.js';
 
 function cloneAnimationData(animation) {
   return {
@@ -142,14 +145,10 @@ export default function AnimationStudio({ onCreateScripts }) {
       setNotice('ファイル名を確認してください。');
       return;
     }
-    const blob = new Blob([jsonOutput], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice(`${fileName} を保存しました。`);
+    const updatedRegistry = addShellRegistryEntries(defaultShellRegistry, fileName);
+    downloadFile(fileName, jsonOutput, 'application/json');
+    downloadFile('sh.json', `${JSON.stringify(updatedRegistry, null, 2)}\n`, 'application/json');
+    setNotice(`${fileName} と sh.json を保存しました。JSONはassets/、sh.jsonはsh/へ配置してください。`);
   }
 
   function createScripts() {
@@ -227,7 +226,7 @@ export default function AnimationStudio({ onCreateScripts }) {
           <label className="studio-name-field">
             <span>FILE NAME</span>
             <input value={animationName} onChange={(event) => { setAnimationName(event.target.value); setNotice(''); }} aria-label="アニメーション名" placeholder="my_animation" />
-            <small>この名前で JSON ファイルを保存します（.json）。</small>
+            <small>JSON を保存すると sh/sh.json にも登録します。</small>
           </label>
 
           <div className="frame-strip" role="tablist" aria-label="アニメーションフレーム">

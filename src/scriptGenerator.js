@@ -14,7 +14,7 @@ export function createBashScript(animationFileName, command) {
   return `#!/usr/bin/env bash
 set -euo pipefail
 
-script_dir=$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd -P)
+script_dir=$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd -P)
 animation_file=$(printf '%s' '${encodedAnimationFileName}' | base64 --decode)
 command_text=$(printf '%s' '${encodedCommand}' | base64 --decode)
 animation_bin=$(mktemp)

@@ -19,7 +19,7 @@ if ([string]::IsNullOrWhiteSpace($wslProjectPath)) {
 	throw "wslpath returned an empty project path."
 }
 
-$wslScriptPath = "$($wslProjectPath.TrimEnd('/'))/nrd.sh"
+$wslScriptPath = "$($wslProjectPath.TrimEnd('/'))/sh/nrd.sh"
 & $wslCommand.Source --cd $wslProjectPath --exec bash $wslScriptPath
 if ($LASTEXITCODE -ne 0) {
 	throw "nrd.sh failed with exit code $LASTEXITCODE."

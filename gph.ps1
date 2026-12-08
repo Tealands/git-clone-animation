@@ -25,7 +25,7 @@ if ($null -eq $windowsGitCommand) {
     throw "Windows git.exe was not found on PATH."
 }
 
-$gphScriptPath = Join-Path $PSScriptRoot "gph.sh"
+$gphScriptPath = Join-Path $PSScriptRoot "sh/gph.sh"
 if (-not (Test-Path -LiteralPath $gphScriptPath -PathType Leaf)) {
     throw "gph.sh was not found: $gphScriptPath"
 }
@@ -58,7 +58,7 @@ function ConvertTo-BashLiteral {
 
 $scriptContent = [System.IO.File]::ReadAllText($gphScriptPath)
 $scriptContent = $scriptContent.Replace("`r`n", "`n").Replace("`r", "`n")
-$scriptDirAssignment = 'script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)'
+$scriptDirAssignment = 'script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)'
 if (-not $scriptContent.Contains($scriptDirAssignment)) {
     throw "Could not locate gph.sh script directory assignment."
 }

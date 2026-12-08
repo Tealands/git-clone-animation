@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 animation_json="$script_dir/assets/push_animation.json"
 push_command=${GP_PUSH_COMMAND:-git}
 push_repo=${GP_PUSH_REPO_PATH:-}
@@ -32,7 +32,7 @@ if (($# > 0)) && [[ $1 == "--push-only" ]]; then
     exit 0
   else
     push_status=$?
-    printf 'Push failed. After fixing GitHub authentication, retry with: %s --push-only\n' "${0##*/}" >&2
+    printf 'Push failed. After fixing GitHub authentication, retry with: ./sh/gph.sh --push-only\n' >&2
     exit "$push_status"
   fi
 fi
@@ -133,7 +133,7 @@ fi
 
 cat "$push_log"
 if ((push_status != 0)); then
-  printf 'Push failed. The commit remains local; after fixing GitHub authentication, retry with: %s --push-only\n' "${0##*/}" >&2
+  printf 'Push failed. The commit remains local; after fixing GitHub authentication, retry with: ./sh/gph.sh --push-only\n' >&2
   exit "$push_status"
 fi
 if ((animation_status != 0)); then

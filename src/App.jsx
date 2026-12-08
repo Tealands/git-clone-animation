@@ -23,25 +23,29 @@ import {
 const modes = {
   clone: {
     label: 'CLONE',
-    command: './gc1.sh https://github.com/user/repo.git',
+    command: './sh/gc1.sh https://github.com/user/repo.git',
+    windowsCommand: '.\\gc1.ps1 https://github.com/user/repo.git',
     animation: cloneAnimation,
     status: "Cloning into 'repo'...",
   },
   pull: {
     label: 'PULL',
     command: './assets/animation assets/pull_animation.json',
+    windowsCommand: '.\\ca.ps1 .\\assets\\pull_animation.json',
     animation: pullAnimation,
     status: 'Fetching origin... ',
   },
   npm: {
     label: 'NPM',
     command: './assets/animation assets/npm_animation.json',
+    windowsCommand: '.\\ca.ps1 .\\assets\\npm_animation.json',
     animation: npmAnimation,
     status: 'Installing packages... ',
   },
   push: {
     label: 'PUSH',
-    command: './gph.sh "feat: update"',
+    command: './sh/gph.sh "feat: update"',
+    windowsCommand: '.\\gph.ps1 "feat: update"',
     animation: pushAnimation,
     status: 'Pushing to origin... ',
   },
@@ -51,57 +55,78 @@ const commandDetails = {
   gc1: {
     title: 'その場所に clone',
     description: '作業中のディレクトリにリポジトリを取得。ワークスペース設定は変更しません。',
-    command: './gc1.sh <リポジトリのURL> [保存先]',
-    powershell: '.\\gc1.ps1 <リポジトリのURL> [-TargetDir <保存先>]',
+    linuxCommand: './sh/gc1.sh <リポジトリのURL> [保存先]',
+    windowsCommand: '.\\gc1.ps1 <リポジトリのURL> [-TargetDir <保存先>]',
     number: '01',
-    details: [
+    linuxDetails: [
       'カレントディレクトリに clone します。保存先を指定すると、その名前のフォルダーに取得します。workspace への登録は行いません。',
-      'PowerShell 版は既定で assets/clone_animation.json を使用します。-AnimCmd で独自のアニメーション実行ファイルを指定でき、見つからない場合は既定のアニメーションに切り替わります。',
     ],
-    examples: [
-      { label: 'Bash', description: '現在のディレクトリに clone', command: './gc1.sh https://github.com/ユーザー名/リポジトリ名.git' },
-      { label: '保存先を指定', description: 'カレントディレクトリ内の my-project へ取得', command: './gc1.sh https://github.com/ユーザー名/リポジトリ名.git my-project' },
-      { label: 'PowerShell', description: 'オプションを使わない場合', command: '.\\gc1.ps1 https://github.com/ユーザー名/リポジトリ名.git' },
-      { label: 'PowerShell のオプション', description: '保存先と独自アニメーションを指定', command: '.\\gc1.ps1 <リポジトリのURL> [-TargetDir <保存先>] [-AnimCmd <実行ファイル>]' },
+    windowsDetails: [
+      'カレントディレクトリに clone します。保存先は -TargetDir で指定できます。workspace への登録は行いません。',
+      '既定で assets/clone_animation.json を使い、PowerShell でアニメーションを表示します。-AnimCmd で独自のアニメーション実行ファイルを指定できます。BGM は再生しません。',
+    ],
+    linuxExamples: [
+      { label: 'Bash', description: '現在のディレクトリに clone', command: './sh/gc1.sh https://github.com/ユーザー名/リポジトリ名.git' },
+      { label: '保存先を指定', description: 'カレントディレクトリ内の my-project へ取得', command: './sh/gc1.sh https://github.com/ユーザー名/リポジトリ名.git my-project' },
+    ],
+    windowsExamples: [
+      { label: 'PowerShell', description: '現在のディレクトリに clone', command: '.\\gc1.ps1 https://github.com/ユーザー名/リポジトリ名.git' },
+      { label: '保存先とアニメーションを指定', description: '-TargetDir と -AnimCmd を使用', command: '.\\gc1.ps1 <リポジトリのURL> [-TargetDir <保存先>] [-AnimCmd <実行ファイル>]' },
     ],
   },
   gc2: {
     title: 'clone して workspace に追加',
-    description: 'このスクリプトの隣に clone し、VS Code のマルチルート workspace に登録します。',
-    command: './gc2.sh <リポジトリのURL> [ワークスペース名]',
-    powershell: '.\\gc2.ps1 <リポジトリのURL> [-TargetDir <ワークスペース名>]',
+    description: 'リポジトリのルートに clone し、VS Code のマルチルート workspace に登録します。',
+    linuxCommand: './sh/gc2.sh <リポジトリのURL> [ワークスペース名]',
+    windowsCommand: '.\\gc2.ps1 <リポジトリのURL> [-TargetDir <ワークスペース名>]',
     number: '02',
-    details: [
-      'clone 先はスクリプトが置かれたディレクトリです。名前を省略するとリポジトリ名を使い、git-clone-animation.code-workspace と .vscode/settings.json を更新します。',
-      '登録時に存在しないフォルダーの workspace 登録と対応する files.exclude 設定を整理します。PowerShell 版も gc1.ps1 と同じアニメーション JSON と -AnimCmd オプションに対応します。',
-      'すでに clone 済みのリポジトリを登録するスクリプトや workspace.sh は収録されていません。新しいリポジトリの clone と登録には gc2.ps1 を使ってください。',
+    linuxDetails: [
+      'clone 先はリポジトリのルートです。名前を省略するとリポジトリ名を使い、git-clone-animation.code-workspace と .vscode/settings.json を更新します。',
+      '登録時に存在しないフォルダーの workspace 登録と対応する files.exclude 設定を整理します。',
     ],
-    examples: [
-      { label: 'Bash', description: 'workspace 名はリポジトリ名から自動設定', command: './gc2.sh https://github.com/ユーザー名/リポジトリ名.git' },
-      { label: 'PowerShell', description: 'workspace 名を指定する場合は -TargetDir を追加', command: '.\\gc2.ps1 https://github.com/ユーザー名/リポジトリ名.git' },
-      { label: 'PowerShell のオプション', description: 'workspace 名と独自アニメーションを指定', command: '.\\gc2.ps1 <リポジトリのURL> [-TargetDir <ワークスペース名>] [-AnimCmd <実行ファイル>]' },
+    windowsDetails: [
+      'clone 先はリポジトリのルートです。名前を省略するとリポジトリ名を使い、git-clone-animation.code-workspace と .vscode/settings.json を更新します。',
+      '登録時に存在しないフォルダーの workspace 登録と対応する files.exclude 設定を整理します。既定の JSON アニメーションは PowerShell で表示し、BGM は再生しません。',
+    ],
+    linuxExamples: [
+      { label: 'Bash', description: 'workspace 名はリポジトリ名から自動設定', command: './sh/gc2.sh https://github.com/ユーザー名/リポジトリ名.git' },
+    ],
+    windowsExamples: [
+      { label: 'PowerShell', description: 'workspace 名はリポジトリ名から自動設定', command: '.\\gc2.ps1 https://github.com/ユーザー名/リポジトリ名.git' },
+      { label: 'workspace 名を指定', description: '-TargetDir と -AnimCmd を使用', command: '.\\gc2.ps1 <リポジトリのURL> [-TargetDir <ワークスペース名>] [-AnimCmd <実行ファイル>]' },
     ],
   },
   gp: {
     title: 'commit して push',
     description: '変更を git add . で追加して commit、そのまま push。認証エラーなら push だけ再試行できます。',
-    command: './gph.sh "コミットメッセージ"',
-    powershell: '.\\gph.ps1 <コミットメッセージ>',
+    linuxCommand: './sh/gph.sh "コミットメッセージ"',
+    windowsCommand: '.\\gph.ps1 <コミットメッセージ>',
     number: '03',
-    details: [
+    linuxDetails: [
       '複数の引数は空白でつないでコミットメッセージにします。既定では assets/push_animation.json を使い、push 中にアニメーションを表示します。',
-      'PowerShell 版は変更の追加と commit を WSL の Git で行い、push は Windows 版 git.exe で実行します。WSL 側にも Git と user.name / user.email を設定してください。',
+    ],
+    windowsDetails: [
+      '変更の追加と commit は WSL の Git で行い、push は Windows 版 git.exe で実行します。WSL 側にも Git と user.name / user.email を設定してください。',
       'WSL を使わず PowerShell から Git 操作だけ行う場合は、下の通常の Git コマンドを実行できます。この方法ではアニメーションと BGM は再生されません。',
     ],
-    examples: [
-      { label: '複数語のメッセージ', description: '引数を空白でつないで commit', command: './gph.sh commit words' },
-      { label: 'アニメーションを指定', description: 'push_animation.json の代わりに別の JSON を使用', command: './gph.sh --animation assets/clone_animation.json commit words' },
-      { label: 'push のみ再試行', description: '認証エラーを直した後、commit を重ねず push', command: './gph.sh --push-only' },
-      { label: 'PowerShell で JSON を指定', description: 'WSL の Git と Windows の Git を併用', command: '.\\gph.ps1 -Animation .\\assets\\clone_animation.json commit words' },
+    linuxExamples: [
+      { label: '複数語のメッセージ', description: '引数を空白でつないで commit', command: './sh/gph.sh commit words' },
+      { label: 'アニメーションを指定', description: 'push_animation.json の代わりに別の JSON を使用', command: './sh/gph.sh --animation assets/clone_animation.json commit words' },
+      { label: 'push のみ再試行', description: '認証エラーを直した後、commit を重ねず push', command: './sh/gph.sh --push-only' },
+    ],
+    windowsExamples: [
+      { label: '複数語のメッセージ', description: '引数を空白でつないで commit', command: '.\\gph.ps1 commit words' },
+      { label: 'アニメーションを指定', description: 'WSL の Git と Windows の Git を併用', command: '.\\gph.ps1 -Animation .\\assets\\clone_animation.json commit words' },
       { label: 'PowerShell の Git のみ', description: 'アニメーションと BGM を使わない場合', command: 'git add .\ngit commit -m "コミットメッセージ"\ngit push' },
     ],
   },
 };
+
+function getDefaultPlatform() {
+  return typeof navigator !== 'undefined' && /Windows/i.test(navigator.userAgent)
+    ? 'windows'
+    : 'linux';
+}
 
 function CopyButton({ value, label = 'コピー' }) {
   const [copied, setCopied] = useState(false);
@@ -125,11 +150,12 @@ function CopyButton({ value, label = 'コピー' }) {
   );
 }
 
-function TerminalDemo() {
+function TerminalDemo({ platform }) {
   const [mode, setMode] = useState('clone');
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(true);
   const demo = modes[mode];
+  const isWindows = platform === 'windows';
   const frameCount = demo.animation.frames.length;
   const totalTravel = getAnimationTravel(demo.animation);
 
@@ -156,7 +182,7 @@ function TerminalDemo() {
     <div className="terminal-window" aria-label={`${demo.label}アニメーションのデモ`}>
       <div className="terminal-topbar">
         <div className="window-dots" aria-hidden="true"><i /><i /><i /></div>
-        <div className="terminal-tab"><Terminal size={14} /> demo — bash</div>
+        <div className="terminal-tab"><Terminal size={14} /> demo — {isWindows ? 'PowerShell' : 'bash'}</div>
         <span className="terminal-live"><span /> LIVE</span>
       </div>
       <div className="terminal-toolbar">
@@ -180,7 +206,7 @@ function TerminalDemo() {
         </div>
       </div>
       <div className="terminal-body">
-        <div className="terminal-command"><span className="prompt">$</span> {demo.command}</div>
+        <div className="terminal-command"><span className="prompt">{isWindows ? 'PS>' : '$'}</span> {isWindows ? demo.windowsCommand : demo.command}</div>
         <div className={`animation-stage ${mode}`}>
           <div className="stage-label">{demo.label} / ANIMATION PREVIEW</div>
           <div className="animation-word" key={`${mode}-${frame}`}>
@@ -206,8 +232,16 @@ function TerminalDemo() {
 
 function App() {
   const [selectedCommand, setSelectedCommand] = useState('gc1');
+  const [platform, setPlatform] = useState(getDefaultPlatform);
   const [scriptDraft, setScriptDraft] = useState(null);
   const command = commandDetails[selectedCommand];
+  const isWindows = platform === 'windows';
+  const activeCommand = isWindows ? command.windowsCommand : command.linuxCommand;
+  const commandExamples = isWindows ? command.windowsExamples : command.linuxExamples;
+  const commandNotes = isWindows ? command.windowsDetails : command.linuxDetails;
+  const commandEnvironment = isWindows
+    ? (selectedCommand === 'gp' ? 'PowerShell + WSL + Git for Windows' : 'PowerShell + Git for Windows')
+    : 'bash ./sh/chmod.sh && source ~/.bashrc';
 
   return (
     <>
@@ -240,20 +274,26 @@ function App() {
       <main id="top" hidden={Boolean(scriptDraft)}>
         <section className="hero section-wrap">
           <div className="hero-copy">
+            <div className="platform-switch" role="group" aria-label="表示するOS">
+              <button type="button" className={!isWindows ? 'platform-button active' : 'platform-button'} onClick={() => setPlatform('linux')} aria-pressed={!isWindows}>Linux</button>
+              <button type="button" className={isWindows ? 'platform-button active' : 'platform-button'} onClick={() => setPlatform('windows')} aria-pressed={isWindows}>Windows</button>
+            </div>
             <div className="eyebrow"><span className="eyebrow-dot" /> A TINY SHOW FOR YOUR TERMINAL</div>
             <h1>git-clone-<br /><span>animation</span><b>.</b></h1>
             <p className="hero-lead">待ち時間に、<em>動き</em>を。</p>
-            <p className="hero-description">clone や push のあいだ、ターミナルに小さなアニメーションと BGM を。いつもの Git 操作に、ほんの少しの楽しさを足すシェルスクリプトです。</p>
+            <p className="hero-description">{isWindows
+              ? 'PowerShell で clone や workspace 登録を行い、commit と push は WSL と連携。いつもの Git 操作に、ほんの少しの楽しさを足します。'
+              : 'clone や push のあいだ、ターミナルに小さなアニメーションと BGM を。いつもの Git 操作に、ほんの少しの楽しさを足すシェルスクリプトです。'}</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#commands">コマンドを見る <ArrowDown size={16} /></a>
               <a className="text-link" href="#animation-studio">アニメーションを作る <ArrowRight size={15} /></a>
               <a className="text-link" href="#features">仕組みを知る <ArrowRight size={15} /></a>
             </div>
-            <div className="hero-meta"><span><i /> Bash / PowerShell</span><span>アニメーションは C++11 で実行</span></div>
+            <div className="hero-meta"><span><i /> {isWindows ? 'Windows / PowerShell + WSL' : 'Linux / Bash'}</span><span>{isWindows ? 'clone は PowerShell、commit / push は WSL と連携' : 'アニメーションは C++11 で実行'}</span></div>
           </div>
           <div className="hero-visual">
             <div className="visual-index">FIG. 01 <span>TERMINAL PREVIEW</span></div>
-            <TerminalDemo />
+            <TerminalDemo platform={platform} />
             <div className="visual-caption"><span>アニメーションは JSON でカスタマイズ</span><span className="caption-rule" /></div>
           </div>
           <div className="hero-vertical-note">A LITTLE MOTION BETWEEN COMMANDS</div>
@@ -271,13 +311,13 @@ function App() {
           <div className="feature-grid">
             <article className="feature-item">
               <span className="feature-number">01</span><div className="feature-icon icon-cyan"><Terminal size={21} /></div>
-              <h3>clone を見守る</h3><p>git clone と同時にアニメーションを開始。完了すると演出を止め、Git の結果をそのまま表示します。</p>
-              <code>gc1.sh · gc2.sh</code>
+              <h3>clone を見守る</h3><p>{isWindows ? 'PowerShell で git clone と同時に JSON アニメーションを表示。完了すると Git の結果をそのまま表示します。' : 'git clone と同時にアニメーションを開始。完了すると演出を止め、Git の結果をそのまま表示します。'}</p>
+              <code>{isWindows ? 'gc1.ps1 · gc2.ps1' : 'gc1.sh · gc2.sh'}</code>
             </article>
             <article className="feature-item">
               <span className="feature-number">02</span><div className="feature-icon icon-coral"><ArrowRight size={21} /></div>
-              <h3>commit して push</h3><p>変更の追加から push までをひとまとめに。認証エラーのあとも、コミットを重ねず push だけ再試行できます。</p>
-              <code>gph.sh · gph.ps1</code>
+              <h3>commit して push</h3><p>{isWindows ? 'PowerShell から WSL の Git で commit し、Windows の Git で push。認証エラーのあとも push だけ再試行できます。' : '変更の追加から push までをひとまとめに。認証エラーのあとも、コミットを重ねず push だけ再試行できます。'}</p>
+              <code>{isWindows ? 'gph.ps1' : 'gph.sh'}</code>
             </article>
             <article className="feature-item">
               <span className="feature-number">03</span><div className="feature-icon icon-yellow"><Music2 size={21} /></div>
@@ -291,7 +331,7 @@ function App() {
           <div className="section-wrap commands-inner">
             <div className="commands-heading">
               <p className="eyebrow section-eyebrow">02 / QUICK START</p><h2>いつものコマンドに、<br /><span>ひとさじの演出。</span></h2>
-              <p>シェルスクリプトをリポジトリのルートで実行します。使いたい操作を選んでコマンドを確認。</p>
+              <p>{isWindows ? 'PowerShell をリポジトリのルートで実行します。使いたい操作を選んでコマンドを確認。' : 'Bash スクリプトをリポジトリのルートで実行します。使いたい操作を選んでコマンドを確認。'}</p>
               <div className="command-tabs" role="tablist" aria-label="コマンドを選択">
                 {Object.keys(commandDetails).map((key) => (
                   <button key={key} className={selectedCommand === key ? 'command-tab selected' : 'command-tab'} onClick={() => setSelectedCommand(key)} role="tab" aria-selected={selectedCommand === key}>{key}</button>
@@ -299,19 +339,17 @@ function App() {
               </div>
             </div>
             <div className="command-panel" role="tabpanel">
-              <div className="command-panel-head"><span>COMMAND / {command.number}</span><span>bash</span></div>
+              <div className="command-panel-head"><span>COMMAND / {command.number}</span><span>{isWindows ? 'PowerShell' : 'Bash'}</span></div>
               <h3>{command.title}</h3><p>{command.description}</p>
-              <div className="code-row"><code>{command.command}</code><CopyButton value={command.command} label="コピー" /></div>
-              <div className="powershell-label">POWERSHELL</div>
-              <div className="code-row powershell-row"><code>{command.powershell}</code><CopyButton value={command.powershell} label="コピー" /></div>
-              {selectedCommand === 'gp' && <div className="retry-note"><span>?</span><code>./gph.sh --push-only</code><span>認証エラーの後に push だけ再試行</span></div>}
+              <div className="code-row"><code>{activeCommand}</code><CopyButton value={activeCommand} label="コピー" /></div>
+              {selectedCommand === 'gp' && !isWindows && <div className="retry-note"><span>?</span><code>./sh/gph.sh --push-only</code><span>認証エラーの後に push だけ再試行</span></div>}
               <details className="command-extra">
                 <summary>詳しい動作と実行例</summary>
                 <div className="command-details">
-                  {command.details.map((detail) => <p key={detail}>{detail}</p>)}
+                  {commandNotes.map((detail) => <p key={detail}>{detail}</p>)}
                 </div>
                 <div className="command-examples">
-                  {command.examples.map((example) => (
+                  {commandExamples.map((example) => (
                     <div className="command-example" key={example.label}>
                       <div className="example-heading"><strong>{example.label}</strong><span>{example.description}</span></div>
                       <div className={`code-row example-code${example.command.includes('\n') ? ' multiline' : ''}`}><code>{example.command}</code><CopyButton value={example.command} /></div>
@@ -319,7 +357,10 @@ function App() {
                   ))}
                 </div>
               </details>
-              <div className="command-foot"><span>実行前にスクリプトへ実行権限を付与</span><code>chmod +x ./*.sh</code></div>
+              <div className="command-foot">
+                <span>{isWindows ? '実行環境' : 'WSLからどこでも使うため一度登録'}</span>
+                <code>{commandEnvironment}</code>
+              </div>
             </div>
           </div>
         </section>
@@ -329,35 +370,55 @@ function App() {
         <section className="details-section section-wrap" id="requirements">
           <div className="details-top">
             <div><p className="eyebrow section-eyebrow">03 / UNDER THE HOOD</p><h2>軽く、わかりやすく。</h2></div>
-            <p>アニメーションは C++ プログラムで実行し、表示内容は JSON で管理します。必要なツールがない環境では演出だけを省略し、Git 操作を続けます。</p>
+            <p>{isWindows
+              ? 'clone のアニメーションは PowerShell で表示し、単体実行や push のアニメーションは WSL の C++ プログラムで実行します。表示内容は JSON で管理します。'
+              : 'アニメーションは C++ プログラムで実行し、表示内容は JSON で管理します。必要なツールがない環境では演出だけを省略し、Git 操作を続けます。'}</p>
           </div>
           <div className="details-grid">
             <article className="detail-block">
               <div className="detail-label"><span className="detail-symbol">A</span> ANIMATION</div>
               <h3>フレームも色も、JSON に。</h3>
-              <p><code>assets/animation.cpp</code> を実行時にコンパイルし、<code>assets/clone_animation.json</code> と <code>assets/push_animation.json</code> の内容を表示します。JSON の bgm は JSON ファイルからの相対パスです。frames にコマを並べ、各 lines に複数行を指定できます。行ごとに text と #RRGGBB 形式の color を設定します。</p>
+              <p>{isWindows
+                ? <><code>gc1.ps1</code> と <code>gc2.ps1</code> は PowerShell で JSON の内容を表示します。<code>gph.ps1</code> と <code>ca.ps1</code> は WSL で <code>assets/animation.cpp</code> を実行します。JSON の bgm は JSON ファイルからの相対パスです。</>
+                : <><code>assets/animation.cpp</code> を実行時にコンパイルし、JSON の内容を表示します。WSLで使うシェルは <code>sh/sh.json</code> に登録します。JSON の bgm は JSON ファイルからの相対パスです。</>}
+                {' '}frames にコマを並べ、各 lines に複数行を指定できます。行ごとに text と #RRGGBB 形式の color を設定します。</p>
               <pre className="json-sample"><span>{'{\n  "bgm": "sound/maou_se_magical01.mp3",\n  "frames": [\n    { "lines": [\n      { "text": "CLONING", "color": "#00FFFF" },\n      { "text": "repository...", "color": "#FFFFFF" }\n    ] }\n  ]\n}'}</span></pre>
             </article>
             <article className="detail-block requirements-block">
               <div className="detail-label"><span className="detail-symbol symbol-yellow"><Check size={15} /></span> REQUIREMENTS</div>
               <h3>必要なもの</h3>
-              <ul className="requirements-list">
-                <li><span>Git</span><span>clone / commit / push 用</span></li>
-                <li><span>C++11 対応 c++</span><span>アニメーション実行用</span></li>
-                <li><span>音声プレイヤー</span><span>ffplay / mpg123 / mpv / cvlc</span></li>
-              </ul>
-              <div className="fallback-note"><span className="fallback-mark">!</span><p>コンパイラがない場合はアニメーションを省略して clone / commit / push を続行します。BGM プレイヤーがない場合も Git 操作には影響しません。Ubuntu では sudo apt install g++ で導入できます。Ctrl+C で中断すると Git 操作・アニメーション・BGM を停止します。</p></div>
-              <div className="windows-note"><b>Windows</b><p>gc1.ps1 / gc2.ps1 は PowerShell で同じ JSON の複数行・行ごとの色を表示し、クローン時は BGM を再生しません。gph.ps1 は WSL 経由で実行し、BGM を再生します。WSL には Git、C++11 コンパイラ、音声プレイヤーが必要です。</p></div>
+              {isWindows
+                ? <ul className="requirements-list">
+                    <li><span>PowerShell</span><span>スクリプト実行用</span></li>
+                    <li><span>Git for Windows</span><span>clone / push 用</span></li>
+                    <li><span>WSL + Ubuntu</span><span>gph.ps1 / ca.ps1 用</span></li>
+                    <li><span>WSL 内の Git・C++11・音声プレイヤー</span><span>commit / アニメーション / BGM</span></li>
+                  </ul>
+                : <ul className="requirements-list">
+                    <li><span>Git</span><span>clone / commit / push 用</span></li>
+                    <li><span>C++11 対応 c++</span><span>アニメーション実行用</span></li>
+                    <li><span>Python 3</span><span>シェル登録簿の読み込み用</span></li>
+                    <li><span>音声プレイヤー</span><span>ffplay / mpg123 / mpv / cvlc</span></li>
+                  </ul>}
+              <div className="fallback-note"><span className="fallback-mark">!</span><p>{isWindows
+                ? 'ca.ps1 の実行には WSL 内の C++11 コンパイラが必要です。gph.ps1 はコンパイラがなくても commit / push を続行しますが、アニメーションは表示されません。BGM には WSL 内の音声プレイヤーが必要です。'
+                : 'コンパイラがない場合はアニメーションを省略して clone / commit / push を続行します。BGM プレイヤーがない場合も Git 操作には影響しません。Ubuntu では sudo apt install g++ で導入できます。'}</p></div>
+              {isWindows && <div className="windows-note"><b>Windows</b><p>gc1.ps1 / gc2.ps1 は PowerShell で JSON アニメーションを表示し、BGM は再生しません。gph.ps1 は WSL の Git と Windows 版 git.exe を併用します。WSL の Git には user.name / user.email も設定してください。</p></div>}
               <details className="manual-run">
                 <summary>アニメーションを単体で実行する</summary>
-                <p>PowerShell スクリプトが実行ポリシーでブロックされた場合は、現在のプロセスだけ一時的に許可できます。</p>
-                <pre><code>{'Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass'}</code></pre>
-                <p>animation.cpp は Linux / POSIX 向けです。Windows では WSL の Ubuntu で実行します。</p>
-                <div className="manual-run-grid">
-                  <div><strong>Linux / WSL</strong><pre><code>{'cd assets\ng++ -std=c++11 -o animation animation.cpp\n./animation clone_animation.json'}</code></pre></div>
-                  <div><strong>PowerShell から WSL</strong><pre><code>{'$assetsPath = (Resolve-Path .\\assets).Path\n$wslAssetsPath = wsl --exec wslpath -a "$assetsPath"\nwsl bash -lc "cd `"$wslAssetsPath`" && g++ -std=c++11 -o animation animation.cpp && ./animation clone_animation.json"'}</code></pre></div>
-                </div>
-                <p>この方法では WSL 内でアニメーションと BGM を再生します。終了するには Ctrl+C を押してください。</p>
+                {isWindows
+                  ? <>
+                      <p>PowerShell スクリプトが実行ポリシーでブロックされた場合は、現在のプロセスだけ一時的に許可できます。</p>
+                      <pre><code>{'Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass'}</code></pre>
+                      <p><code>ca.ps1</code> は WSL の Ubuntu でアニメーションを実行します。リポジトリのルートで実行してください。</p>
+                      <pre><code>{'.\\ca.ps1 .\\assets\\clone_animation.json'}</code></pre>
+                      <p>アニメーションを終了するには Ctrl+C を押してください。</p>
+                    </>
+                  : <>
+                      <p>WSL 内のどこからでも使うには、最初にシェルを登録します。</p>
+                      <pre><code>{'bash ~/.local/git-clone-animation/sh/chmod.sh\nsource ~/.bashrc\nca.sh assets/clone_animation.json'}</code></pre>
+                      <p><code>chmod.sh</code> は <code>sh/sh.json</code> の登録スクリプトを実行可能にし、<code>sh/</code> を PATH に追加します。サイトで JSON を保存するとアニメーションが、JSON を追加すると対応するシェルも登録簿に反映されます。アニメーションを終了するには Ctrl+C を押してください。</p>
+                    </>}
               </details>
             </article>
           </div>

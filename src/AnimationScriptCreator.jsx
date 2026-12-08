@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { ArrowLeft, Check, Download, FolderPlus } from 'lucide-react';
+import defaultShellRegistry from '../sh/sh.json';
+import downloadFile from './downloadFile.js';
 import { createBashScript, createPowerShellScript } from './scriptGenerator.js';
+import { addShellRegistryEntries } from './shellRegistry.js';
 
 async function fileExists(directory, name) {
   try {
@@ -24,13 +27,19 @@ async function writeFile(directory, name, content, type) {
   }
 }
 
-function downloadFile(name, content, type) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+function quoteShellCommand(command) {
+  return `'${command.replace(/'/g, "'\\''")}'`;
+}
+
+async function readShellRegistry(directory) {
+  try {
+    const fileHandle = await directory.getFileHandle('sh.json');
+    const file = await fileHandle.getFile();
+    return JSON.parse(await file.text());
+  } catch (error) {
+    if (error.name === 'NotFoundError') return defaultShellRegistry;
+    throw error;
+  }
 }
 
 export default function AnimationScriptCreator({
@@ -44,10 +53,16 @@ export default function AnimationScriptCreator({
   const baseName = animationFileName.replace(/\.json$/i, '');
   const shellScript = createBashScript(animationFileName, command.trim());
   const powerShellScript = createPowerShellScript(animationFileName, command.trim());
+  const updatedDownloadRegistry = addShellRegistryEntries(
+    defaultShellRegistry,
+    animationFileName,
+    `${baseName}.sh`,
+  );
+  const registryContent = `${JSON.stringify(updatedDownloadRegistry, null, 2)}\n`;
   const files = [
-    { name: `${baseName}.sh`, content: shellScript, type: 'text/x-shellscript' },
-    { name: `${baseName}.ps1`, content: powerShellScript, type: 'text/plain' },
-    { name: animationFileName, content: animationJson, type: 'application/json' },
+    { path: `sh/${baseName}.sh`, name: `${baseName}.sh`, content: shellScript, type: 'text/x-shellscript' },
+    { path: `${baseName}.ps1`, name: `${baseName}.ps1`, content: powerShellScript, type: 'text/plain' },
+    { path: `assets/${animationFileName}`, name: animationFileName, content: animationJson, type: 'application/json' },
   ];
 
   async function saveToRepository() {
@@ -57,7 +72,6 @@ export default function AnimationScriptCreator({
     }
     if (typeof window.showDirectoryPicker !== 'function') {
       downloadFiles();
-      setNotice('このブラウザーはフォルダーへの直接保存に対応していないため、3ファイルをダウンロードしました。JSONをassetsフォルダーへ移動してください。');
       return;
     }
 
@@ -65,6 +79,7 @@ export default function AnimationScriptCreator({
     setNotice('');
     try {
       const repository = await window.showDirectoryPicker({ mode: 'readwrite' });
+      const shellDirectory = await repository.getDirectoryHandle('sh', { create: true });
       let existingAssets = null;
       try {
         existingAssets = await repository.getDirectoryHandle('assets');
@@ -73,11 +88,14 @@ export default function AnimationScriptCreator({
       }
 
       const existingNames = [];
-      for (const file of files.slice(0, 2)) {
-        if (await fileExists(repository, file.name)) existingNames.push(file.name);
+      if (await fileExists(shellDirectory, files[0].name)) {
+        existingNames.push(files[0].path);
+      }
+      if (await fileExists(repository, files[1].name)) {
+        existingNames.push(files[1].path);
       }
       if (existingAssets && await fileExists(existingAssets, animationFileName)) {
-        existingNames.push(`assets/${animationFileName}`);
+        existingNames.push(files[2].path);
       }
       if (
         existingNames.length > 0
@@ -87,11 +105,23 @@ export default function AnimationScriptCreator({
         return;
       }
 
+      const existingRegistry = await readShellRegistry(shellDirectory);
+      const updatedRegistry = addShellRegistryEntries(
+        existingRegistry,
+        animationFileName,
+        files[0].name,
+      );
       const assets = existingAssets ?? await repository.getDirectoryHandle('assets', { create: true });
-      await writeFile(repository, files[0].name, files[0].content, files[0].type);
+      await writeFile(shellDirectory, files[0].name, files[0].content, files[0].type);
       await writeFile(repository, files[1].name, files[1].content, files[1].type);
       await writeFile(assets, files[2].name, files[2].content, files[2].type);
-      setNotice(`${files[0].name}、${files[1].name}、assets/${files[2].name} をリポジトリに保存しました。Linuxで実行する場合は chmod +x ./${files[0].name} を実行してください。`);
+      await writeFile(
+        shellDirectory,
+        'sh.json',
+        `${JSON.stringify(updatedRegistry, null, 2)}\n`,
+        'application/json',
+      );
+      setNotice(`${files[0].path}、${files[1].path}、${files[2].path}、sh/sh.json をリポジトリに保存しました。WSLから使うには bash sh/chmod.sh を実行し、source ~/.bashrc を実行してください。`);
     } catch (error) {
       if (error.name !== 'AbortError') {
         setNotice(`保存に失敗しました: ${error.message} 必要に応じて追加されたファイルを確認してください。`);
@@ -107,7 +137,8 @@ export default function AnimationScriptCreator({
       return;
     }
     files.forEach((file) => downloadFile(file.name, file.content, file.type));
-    setNotice('3ファイルをダウンロードしました。JSONをassetsフォルダーへ移動してください。');
+    downloadFile('sh.json', registryContent, 'application/json');
+    setNotice('4ファイルをダウンロードしました。表示されたパスに配置後、bash sh/chmod.sh と source ~/.bashrc を実行してください。');
   }
 
   function submit(event) {
@@ -124,7 +155,7 @@ export default function AnimationScriptCreator({
         <div className="script-creator-heading">
           <p className="eyebrow section-eyebrow">04 / ADD RUNNER SCRIPTS</p>
           <h1>コマンドに、アニメーションを添える。</h1>
-          <p><code>assets/{animationFileName}</code> を表示しながら、登録したコマンドを実行する Bash と PowerShell のスクリプトを作成します。保存時はリポジトリのルートフォルダーを選択してください。</p>
+          <p><code>assets/{animationFileName}</code> を表示しながら、登録したコマンドを実行する Bash と PowerShell のスクリプトを作成します。保存先にはリポジトリのルートフォルダーを選択してください。Bash スクリプトは sh/sh.json に登録され、WSL内のどこからでも実行できるようになります。</p>
         </div>
 
         <div className="script-creator-grid">
@@ -142,9 +173,10 @@ export default function AnimationScriptCreator({
 
             <div className="script-file-list">
               <span>追加されるファイル</span>
-              <code>{baseName}.sh</code>
+              <code>sh/{baseName}.sh</code>
               <code>{baseName}.ps1</code>
               <code>assets/{animationFileName}</code>
+              <code>sh/sh.json</code>
             </div>
 
             <div className="script-save-actions">
@@ -152,7 +184,7 @@ export default function AnimationScriptCreator({
                 <FolderPlus size={15} /> {saving ? '保存中...' : 'リポジトリに追加'}
               </button>
               <button className="studio-button studio-button-light" type="button" onClick={downloadFiles} disabled={!command.trim()}>
-                <Download size={15} /> 3ファイルをダウンロード
+                <Download size={15} /> 4ファイルをダウンロード
               </button>
             </div>
             {notice && (
@@ -164,7 +196,7 @@ export default function AnimationScriptCreator({
           </form>
 
           <aside className="script-preview">
-            <div className="script-preview-heading"><span>GENERATED FILES</span><span>3 FILES</span></div>
+            <div className="script-preview-heading"><span>GENERATED FILES</span><span>4 FILES</span></div>
             <p>コマンドの出力と終了コードは処理後に表示します。PowerShell 版はアニメーションを表示しますが、BGM は再生しません。</p>
             <details>
               <summary>{baseName}.sh をプレビュー</summary>
@@ -175,8 +207,11 @@ export default function AnimationScriptCreator({
               <pre>{powerShellScript}</pre>
             </details>
             <div className="script-run-note">
+              <strong>WSLで初回登録</strong>
+              <code>bash sh/chmod.sh</code>
+              <code>source ~/.bashrc</code>
               <strong>実行例</strong>
-              <code>./{baseName}.sh</code>
+              <code>{quoteShellCommand(`${baseName}.sh`)}</code>
               <code>.\\{baseName}.ps1</code>
             </div>
           </aside>

@@ -1,0 +1,18 @@
+{
+  "scripts": [
+    "ca.sh",
+    "chmod.sh",
+    "gc1.sh",
+    "gc2.sh",
+    "gph.sh",
+    "gpl.sh",
+    "nrd.sh"
+  ],
+  "animations": [
+    "assets/chmod_animation.json",
+    "assets/clone_animation.json",
+    "assets/npm_animation.json",
+    "assets/pull_animation.json",
+    "assets/push_animation.json"
+  ]
+}

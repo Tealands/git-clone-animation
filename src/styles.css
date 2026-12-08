@@ -43,6 +43,11 @@ a { text-decoration: none; }
 
 .hero { position: relative; min-height: 575px; padding-block: 74px 76px; display: grid; grid-template-columns: .92fr 1.08fr; align-items: center; gap: 66px; }
 .hero-copy { position: relative; z-index: 1; padding-bottom: 8px; animation: rise-in .7s both; }
+.platform-switch { width: fit-content; display: inline-flex; gap: 3px; margin-bottom: 20px; padding: 4px; background: #e8ece5; }
+.platform-button { min-width: 76px; height: 30px; padding: 0 12px; border: 0; color: #64716b; background: transparent; font: 10px var(--mono); transition: color .18s, background .18s; }
+.platform-button:hover { color: #087e83; }
+.platform-button.active { color: #f4f7f1; background: var(--ink); }
+.platform-button:focus-visible { outline: 2px solid #148f96; outline-offset: 2px; }
 .eyebrow { margin: 0; color: #52615d; font: 500 10px/1.5 var(--mono); letter-spacing: 0; }
 .hero .eyebrow { display: flex; align-items: center; gap: 9px; }
 .eyebrow-dot { width: 7px; height: 7px; background: #19aaba; display: inline-block; border-radius: 50%; box-shadow: 0 0 0 3px #d8f1ed; }
@@ -341,6 +346,8 @@ a { text-decoration: none; }
   .header-cta { height: 32px; padding-inline: 10px; gap: 7px; font-size: 10px; }
   .hero { padding-block: 53px 53px; gap: 35px; }
   .hero .eyebrow { font-size: 9px; }
+  .platform-switch { margin-bottom: 16px; }
+  .platform-button { min-width: 69px; height: 29px; }
   .hero h1 { margin-top: 19px; font-size: clamp(43px, 12vw, 57px); }
   .hero-lead { margin-top: 20px; font-size: 18px; }
   .hero-description { font-size: 12px; line-height: 1.9; }
