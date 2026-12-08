@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import AnimationStudio from './AnimationStudio.jsx';
 import cloneAnimation from '../assets/clone_animation.json';
 import npmAnimation from '../assets/npm_animation.json';
 import pullAnimation from '../assets/pull_animation.json';
@@ -210,6 +211,7 @@ function App() {
         <nav className="main-nav" aria-label="メインナビゲーション">
           <a href="#features">できること</a>
           <a href="#commands">コマンド</a>
+          <a href="#animation-studio">アニメーション作成</a>
           <a href="#requirements">仕様と環境</a>
         </nav>
         <a className="header-cta" href="#commands">使い方を見る <ArrowRight size={15} /></a>
@@ -224,6 +226,7 @@ function App() {
             <p className="hero-description">clone や push のあいだ、ターミナルに小さなアニメーションと BGM を。いつもの Git 操作に、ほんの少しの楽しさを足すシェルスクリプトです。</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#commands">コマンドを見る <ArrowDown size={16} /></a>
+              <a className="text-link" href="#animation-studio">アニメーションを作る <ArrowRight size={15} /></a>
               <a className="text-link" href="#features">仕組みを知る <ArrowRight size={15} /></a>
             </div>
             <div className="hero-meta"><span><i /> Bash / PowerShell</span><span>アニメーションは C++11 で実行</span></div>
@@ -300,6 +303,8 @@ function App() {
             </div>
           </div>
         </section>
+
+        <AnimationStudio />
 
         <section className="details-section section-wrap" id="requirements">
           <div className="details-top">

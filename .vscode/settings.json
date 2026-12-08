@@ -1,7 +1,6 @@
 {
     "files.exclude": {
         "course": true,
-        "RE-Skator": true,
-        "Balling_Maze": true
+        "-080": true
     }
 }

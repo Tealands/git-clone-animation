@@ -13,6 +13,8 @@
 !/gph.ps1
 !/gpl.sh
 !/gpl.ps1
+!/nrd.sh
+!/nrd.ps1
 !/git-clone-animation-example.code-workspace
 !/.vscode/settings-example.json
 !/assets
