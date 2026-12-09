@@ -54,5 +54,6 @@ source ~/.bashrc
 
 新しいスクリプトを追加したあとは `bash ~/.local/git-clone-animation/chmod.sh` を再実行して実行権限を更新してください。
 
-## UTFで認められる絵文字コード例を追加
-
+## TODO
+- UTFで認められる絵文字コード例を追加
+- 実行権限の更新手順を明記
