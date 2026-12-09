@@ -1,5 +1,5 @@
 # git-clone-animation
-READMEサイトを表示するには、Node.js 18以降とnpmを用意し、リポジトリのルートで次を実行します。
+READMEサイトを表示するには、Node.js 18以降とnpmを用意し、リポジトリのルートで次を実行します。下の必要環境を満たしていることを確認してください。
 
 ```bash
 npm install
@@ -20,6 +20,9 @@ Windowsの場合はWSL（Windows Subsystem for Linux）が必要です。
 - C++コンパイラ（g++など）
 - Python 3
 - ffplay（FFmpegに含まれるメディアプレイヤー）
+
+------
+これ以降はREADMEサイトの内容に従って操作してください。
 
 ## WSL内の任意の場所からshellを使う
 リポジトリを `~/.local/git-clone-animation` に置き、WSLで一度だけ次を実行します。
@@ -50,4 +53,6 @@ source ~/.bashrc
 端末から実行すると、登録中に `assets/chmod_animation.json` の `CREATING` アニメーションが一巡します。C++コンパイラがない場合や出力が端末でない場合は、アニメーションを省略して登録します。
 
 新しいスクリプトを追加したあとは `bash ~/.local/git-clone-animation/chmod.sh` を再実行して実行権限を更新してください。
+
+## UTFで認められる絵文字コード例を追加
 
