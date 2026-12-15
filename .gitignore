@@ -2,6 +2,9 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/md/
+!/md/Windows.md
+!/md/Linux.md
 !/index.html
 !/package.json
 !/package-lock.json
