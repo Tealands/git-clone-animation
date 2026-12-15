@@ -1,4 +1,5 @@
 # git-clone-animation
+
 READMEサイトを表示するには、Node.js 18以降とnpmを用意し、リポジトリのルートで次を実行します。下の必要環境を満たしていることを確認してください。
 
 ```bash
@@ -9,10 +10,12 @@ npm run dev
 表示されたローカルURL（通常は http://localhost:5173/）をブラウザーで開いてください。
 
 ## 必要環境
+
 **WindowsかLinuxであること**
 Windowsの場合はWSL（Windows Subsystem for Linux）が必要です。
 
 **改行はLFであること**
+
 - Git
 - Node.js 18以降
 - npm
@@ -21,10 +24,12 @@ Windowsの場合はWSL（Windows Subsystem for Linux）が必要です。
 - Python 3
 - ffplay（FFmpegに含まれるメディアプレイヤー）
 
-------
+---
+
 これ以降はREADMEサイトの内容に従って操作してください。
 
 ## WSL内の任意の場所からshellを使う
+
 リポジトリを `~/.local/git-clone-animation` に置き、WSLで一度だけ次を実行します。
 
 ```bash
@@ -55,5 +60,6 @@ source ~/.bashrc
 新しいスクリプトを追加したあとは `bash ~/.local/git-clone-animation/chmod.sh` を再実行して実行権限を更新してください。
 
 ## TODO
+
 - UTFで認められる絵文字コード例を追加
 - 実行権限の更新手順を明記
