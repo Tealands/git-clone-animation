@@ -25,23 +25,21 @@ footer: Repository Presentation
 
 ---
 
-## できること
+## できること：Git 操作を視覚化
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
-
-### Git 操作を視覚化
 - `clone`
 - `pull`
 - `push`
-- アニメーションと実行結果を同期
+- 処理中にアニメーションを表示し、終了後に実行結果を表示
 
-### アニメーションを編集
+---
+
+## できること：アニメーションを編集
+
 - フレームと行をブラウザーで編集
 - 行ごとに色を変更
 - BGM パスを設定
 - JSON を保存・インポート
-
-</div>
 
 ---
 
@@ -91,8 +89,7 @@ React + Vite によるブラウザー画面から、実際のシェルスクリ�
 
 - `gc1`：現在のディレクトリにclone
 - `gc2`：cloneしてVS Code workspaceへ登録
-- 処理中はアニメーションを表示
-- 処理完了後にGitのログを表示
+- 処理中にアニメーション、完了後にGitのログを表示
 
 ---
 
@@ -117,18 +114,11 @@ gc1.sh
 
 ## Windowsでの動作
 
-Windows版では、PowerShell と WSL の Git を用途に応じて併用します。
-
-- `gc1.ps1` / `gc2.ps1`
-  - PowerShellでクローン
-  - アニメーションと処理ログを表示
-- `gph.ps1`
-  - WSL側のGitで`add` / `commit`
-  - Windows側の`git.exe`で`push`
-- `ca.ps1`
-  - 指定したJSONアニメーションを表示
-
-`gc1.ps1`や`gc2.ps1`ではBGMは再生しません。
+- `gc1.ps1` / `gc2.ps1`：PowerShellでクローン
+  - アニメーションと処理ログを表示（BGMなし）
+- `gph.ps1`：WSL側のGitで `add` / `commit`
+  - Windows側の `git.exe` で `push`
+- `ca.ps1`：指定したJSONアニメーションをWSLで表示
 
 ---
 
@@ -138,11 +128,7 @@ Windows版では、PowerShell と WSL の Git を用途に応じて併用しま�
 {
   "bgm": "sound/maou_se_magical01.mp3",
   "frames": [
-    {
-      "lines": [
-        { "text": "CLONING", "color": "#00CFFF" }
-      ]
-    }
+    { "lines": [{ "text": "CLONING", "color": "#00CFFF" }] }
   ]
 }
 ```
@@ -216,9 +202,7 @@ source ~/.bashrc
 
 ---
 
-## セットアップ
-
-### Linux / WSL
+## セットアップ：Linux / WSL
 
 - Bash
 - Git
@@ -227,7 +211,9 @@ source ~/.bashrc
 - Node.js 18以降 / npm
 - ffplayなどの音声プレイヤー
 
-### Windows
+---
+
+## セットアップ：Windows
 
 - PowerShell
 - Git for Windows
