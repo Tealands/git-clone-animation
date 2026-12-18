@@ -1,6 +1,6 @@
 WSL（Ubuntu）のターミナルで実行:
 
-cd ~/.local/git-clone-animation
+cd ~/.local/terminal-animation
 command -v node
 command -v npm
 command -v npx

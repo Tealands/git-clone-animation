@@ -81,11 +81,11 @@ const commandDetails = {
     windowsCommand: '.\\gc2.ps1 <リポジトリのURL> [-TargetDir <ワークスペース名>]',
     number: '02',
     linuxDetails: [
-      'clone 先はリポジトリのルートです。名前を省略するとリポジトリ名を使い、git-clone-animation.code-workspace と .vscode/settings.json を更新します。',
+      'clone 先はリポジトリのルートです。名前を省略するとリポジトリ名を使い、terminal-animation.code-workspace と .vscode/settings.json を更新します。',
       '登録時に存在しないフォルダーの workspace 登録と対応する files.exclude 設定を整理します。',
     ],
     windowsDetails: [
-      'clone 先はリポジトリのルートです。名前を省略するとリポジトリ名を使い、git-clone-animation.code-workspace と .vscode/settings.json を更新します。',
+      'clone 先はリポジトリのルートです。名前を省略するとリポジトリ名を使い、terminal-animation.code-workspace と .vscode/settings.json を更新します。',
       '登録時に存在しないフォルダーの workspace 登録と対応する files.exclude 設定を整理します。既定の JSON アニメーションは PowerShell で表示し、BGM は再生しません。',
     ],
     linuxExamples: [
@@ -123,8 +123,8 @@ const commandDetails = {
 };
 
 const workspaceSetup = `New-Item -ItemType Directory -Force -Path .vscode | Out-Null
-if (-not (Test-Path -LiteralPath 'git-clone-animation.code-workspace')) {
-  Set-Content -LiteralPath 'git-clone-animation.code-workspace' -Value '{"folders":[]}' -Encoding UTF8
+if (-not (Test-Path -LiteralPath 'terminal-animation.code-workspace')) {
+  Set-Content -LiteralPath 'terminal-animation.code-workspace' -Value '{"folders":[]}' -Encoding UTF8
 }
 if (-not (Test-Path -LiteralPath '.vscode/settings.json')) {
   Set-Content -LiteralPath '.vscode/settings.json' -Value '{}' -Encoding UTF8
@@ -258,7 +258,7 @@ function App() {
         <a
           className="brand"
           href="#top"
-          aria-label="git-clone-animation ホーム"
+          aria-label="terminal-animation ホーム"
           onClick={(event) => {
             if (scriptDraft) {
               event.preventDefault();
@@ -267,7 +267,7 @@ function App() {
           }}
         >
           <span className="brand-mark"><i /><i /><i /></span>
-          <span>git-clone<span className="brand-accent">-animation</span></span>
+          <span>terminal<span className="brand-accent">-animation</span></span>
         </a>
         <nav className="main-nav" aria-label="メインナビゲーション" hidden={Boolean(scriptDraft)}>
           <a href="#features">できること</a>
@@ -288,7 +288,7 @@ function App() {
               <button type="button" className={isWindows ? 'platform-button active' : 'platform-button'} onClick={() => setPlatform('windows')} aria-pressed={isWindows}>Windows</button>
             </div>
             <div className="eyebrow"><span className="eyebrow-dot" /> A TINY SHOW FOR YOUR TERMINAL</div>
-            <h1>git-clone-<br /><span>animation</span><b>.</b></h1>
+            <h1>terminal-<br /><span>animation</span><b>.</b></h1>
             <p className="hero-lead">待ち時間に、<em>動き</em>を。</p>
             <p className="hero-description">{isWindows
               ? 'PowerShell で clone や workspace 登録を行い、commit と push は WSL と連携。いつもの Git 操作に、ほんの少しの楽しさを足します。'
@@ -395,7 +395,7 @@ function App() {
               </li>
               <li>
                 <h3>VS Code で workspace を開く</h3>
-                <p>VS Code の「ファイル」→「ファイルからワークスペースを開く...」から <code>git-clone-animation.code-workspace</code> を選択します。エクスプローラーに追加したリポジトリが表示されます。別のリポジトリを追加するには手順 2 を繰り返します。</p>
+                <p>VS Code の「ファイル」→「ファイルからワークスペースを開く...」から <code>terminal-animation.code-workspace</code> を選択します。エクスプローラーに追加したリポジトリが表示されます。別のリポジトリを追加するには手順 2 を繰り返します。</p>
               </li>
             </ol>
             <p className="workspace-note"><code>gc2.ps1</code> は新規 clone 用です。同名のフォルダーがすでにある場合は失敗します。既存フォルダーを追加する場合は、VS Code の「ファイル」→「フォルダーをワークスペースに追加...」を使い、ワークスペースを保存してください。</p>
@@ -453,7 +453,7 @@ function App() {
                     </>
                   : <>
                       <p>WSL 内のどこからでも使うには、最初にシェルを登録します。</p>
-                      <pre><code>{'bash ~/.local/git-clone-animation/chmod.sh\nsource ~/.bashrc\nca.sh assets/clone_animation.json'}</code></pre>
+                      <pre><code>{'bash ~/.local/terminal-animation/chmod.sh\nsource ~/.bashrc\nca.sh assets/clone_animation.json'}</code></pre>
                       <p><code>chmod.sh</code> は <code>sh/sh.json</code> の登録スクリプトを実行可能にし、<code>sh/</code> を PATH に追加します。サイトで JSON を保存するとアニメーションが、JSON を追加すると対応するシェルも登録簿に反映されます。アニメーションを終了するには Ctrl+C を押してください。</p>
                     </>}
               </details>
@@ -476,7 +476,7 @@ function App() {
       )}
 
       <footer className="site-footer section-wrap" hidden={Boolean(scriptDraft)}>
-        <a className="brand footer-brand" href="#top"><span className="brand-mark"><i /><i /><i /></span><span>git-clone<span className="brand-accent">-animation</span></span></a>
+        <a className="brand footer-brand" href="#top"><span className="brand-mark"><i /><i /><i /></span><span>terminal<span className="brand-accent">-animation</span></span></a>
         <span>Terminal, with a little motion.</span>
         <a className="footer-link" href="#commands"><Github size={15} /> コマンドと仕様 <ArrowRight size={14} /></a>
       </footer>

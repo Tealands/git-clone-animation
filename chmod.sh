@@ -96,17 +96,17 @@ while IFS= read -r script_name; do
 done <<< "$script_names"
 
 touch "$bashrc_path"
-start_marker='# >>> git-clone-animation PATH >>>'
+start_marker='# >>> terminal-animation PATH >>>'
 if ! grep -Fqx -- "$start_marker" "$bashrc_path"; then
   {
     printf '\n%s\n' "$start_marker"
-    printf '_GIT_CLONE_ANIMATION_SH_DIR=%q\n' "$sh_dir"
+    printf '_TERMINAL_ANIMATION_SH_DIR=%q\n' "$sh_dir"
     printf 'case ":$PATH:" in\n'
-    printf '  *:"$_GIT_CLONE_ANIMATION_SH_DIR":*) ;;\n'
-    printf '  *) export PATH="$_GIT_CLONE_ANIMATION_SH_DIR:$PATH" ;;\n'
+    printf '  *:"$_TERMINAL_ANIMATION_SH_DIR":*) ;;\n'
+    printf '  *) export PATH="$_TERMINAL_ANIMATION_SH_DIR:$PATH" ;;\n'
     printf 'esac\n'
-    printf 'unset _GIT_CLONE_ANIMATION_SH_DIR\n'
-    printf '%s\n' '# <<< git-clone-animation PATH <<<'
+    printf 'unset _TERMINAL_ANIMATION_SH_DIR\n'
+    printf '%s\n' '# <<< terminal-animation PATH <<<'
   } >>"$bashrc_path"
 fi
 

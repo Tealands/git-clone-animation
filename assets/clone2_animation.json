@@ -1,0 +1,69 @@
+{
+  "bgm": "sound/maou_se_magical01.mp3",
+  "frames": [
+    {
+      "lines": [
+        {
+          "text": "C",
+          "color": "#00AFFF"
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "text": "CL",
+          "color": "#00BFFF"
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "text": "CLO",
+          "color": "#00CFFF"
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "text": "CLON",
+          "color": "#00DFFF"
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "text": "CLONI",
+          "color": "#00EFFF"
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "text": "CLONIN",
+          "color": "#00FFFF"
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "text": "CLONING",
+          "color": "#010FFF"
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "text": "CLONING.",
+          "color": "#011FFF"
+        }
+      ]
+    }
+  ]
+}

@@ -2,11 +2,11 @@
 marp: true
 theme: default
 paginate: true
-header: git-clone-animation
+header: terminal-animation
 footer: Repository Presentation
 ---
 
-# git-clone-animation
+# terminal-animation
 
 **Git 操作にアニメーションと音を添えるツール**
 
@@ -38,13 +38,15 @@ Maximum: https://maximum.vc/
 
 ---
 
-## できること：Git 操作を視覚化
+## できること：待機時間にターミナルでアニメーションを見れる
 
+(例)
 - `clone`
 - `pull`
 - `push`
 - 処理中にアニメーションを表示し、終了後に実行結果を表示
 
+後ほど実際に動かしてみます。
 ---
 
 ## できること：アニメーションを編集
@@ -53,6 +55,8 @@ Maximum: https://maximum.vc/
 - 行ごとに色を変更
 - BGM パスを設定
 - JSON を保存・インポート
+
+後ほど実際に動かしてみます。
 
 ---
 
@@ -111,8 +115,8 @@ React + Vite によるブラウザー画面から、実際のシェルスクリ�
 ```bash
 gc1.sh
   ├─ C++コンパイラで animation.cpp をビルド
-  ├─ Git clone をバックグラウンドで実行
   ├─ アニメーションを並行表示
+  ├─ Git clone をバックグラウンドで実行  
   └─ 終了後にcloneログを出力
 ```
 
@@ -201,10 +205,10 @@ Studioで作成したアニメーションに対して、実行コマンドを�
 
 ## Bashスクリプトをどこからでも使う
 
-リポジトリを `~/.local/git-clone-animation` に置きます。
+リポジトリを `~/.local/terminal-animation` に置きます。
 
 ```bash
-bash ~/.local/git-clone-animation/chmod.sh
+bash ~/.local/terminal-animation/chmod.sh
 source ~/.bashrc
 ```
 
@@ -298,7 +302,7 @@ npm run dev
 
 # まとめ
 
-`git-clone-animation` は、
+`terminal-animation` は、
 
 **Git操作を「見る・作る・共有する」体験**に変えるプロジェクトです。
 

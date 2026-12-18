@@ -100,15 +100,15 @@ if ((clone_status != 0)); then
   exit "$clone_status"
 fi
 
-workspace_path="$script_dir/git-clone-animation.code-workspace"
+workspace_path="$script_dir/terminal-animation.code-workspace"
 settings_path="$script_dir/.vscode/settings.json"
 mkdir -p "$(dirname -- "$settings_path")"
 
 if [[ ! -f $workspace_path ]]; then
-  if [[ -f $script_dir/git-clone-animation-example.code-workspace ]]; then
-    cp "$script_dir/git-clone-animation-example.code-workspace" "$workspace_path"
+  if [[ -f $script_dir/terminal-animation-example.code-workspace ]]; then
+    cp "$script_dir/terminal-animation-example.code-workspace" "$workspace_path"
   else
-    printf '{\n    "folders": [\n        { "path": ".", "name": "01 - git-clone-animation (repo root)" }\n    ]\n}\n' >"$workspace_path"
+    printf '{\n    "folders": [\n        { "path": ".", "name": "01 - terminal-animation (repo root)" }\n    ]\n}\n' >"$workspace_path"
   fi
 fi
 if [[ ! -f $settings_path ]]; then

@@ -54,7 +54,7 @@ function Write-AnimationFrame {
 }
 
 $scriptDir = $PSScriptRoot
-$workspacePath = Join-Path $scriptDir "git-clone-animation.code-workspace"
+$workspacePath = Join-Path $scriptDir "terminal-animation.code-workspace"
 $settingsPath = Join-Path $scriptDir ".vscode/settings.json"
 
 if ([string]::IsNullOrWhiteSpace($TargetDir)) {

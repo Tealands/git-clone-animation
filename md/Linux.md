@@ -24,10 +24,10 @@ npm run dev
 
 ## 任意の場所から shell を使う
 
-リポジトリを `~/.local/git-clone-animation` に置き、Bash で一度だけ次を実行します。この手順は Windows の WSL 内でも使用できます。
+リポジトリを `~/.local/terminal-animation` に置き、Bash で一度だけ次を実行します。この手順は Windows の WSL 内でも使用できます。
 
 ```bash
-bash ~/.local/git-clone-animation/chmod.sh
+bash ~/.local/terminal-animation/chmod.sh
 source ~/.bashrc
 ```
 
@@ -36,14 +36,14 @@ source ~/.bashrc
 登録が完了すると、`sh/sh.json` に登録されたスクリプトの実行コマンド一覧を表示します。
 
 ```
-Registered 6 shell scripts in /home/ユーザー名/.local/git-clone-animation/sh.
+Registered 6 shell scripts in /home/ユーザー名/.local/terminal-animation/sh.
 Run "source ~/.bashrc" to use them from any directory:
-bash ~/.local/git-clone-animation/sh/ca.sh
-bash ~/.local/git-clone-animation/sh/gc1.sh
-bash ~/.local/git-clone-animation/sh/gc2.sh
-bash ~/.local/git-clone-animation/sh/gph.sh
-bash ~/.local/git-clone-animation/sh/gpl.sh
-bash ~/.local/git-clone-animation/sh/nrd.sh
+bash ~/.local/terminal-animation/sh/ca.sh
+bash ~/.local/terminal-animation/sh/gc1.sh
+bash ~/.local/terminal-animation/sh/gc2.sh
+bash ~/.local/terminal-animation/sh/gph.sh
+bash ~/.local/terminal-animation/sh/gpl.sh
+bash ~/.local/terminal-animation/sh/nrd.sh
 source ~/.bashrc
 ```
 
@@ -51,4 +51,4 @@ source ~/.bashrc
 
 端末から実行すると、登録中に `assets/chmod_animation.json` の `CREATING` アニメーションが一巡します。C++コンパイラがない場合や出力が端末でない場合は、アニメーションを省略して登録します。
 
-新しいスクリプトを追加したあとは `bash ~/.local/git-clone-animation/chmod.sh` を再実行して実行権限を更新してください。
+新しいスクリプトを追加したあとは `bash ~/.local/terminal-animation/chmod.sh` を再実行して実行権限を更新してください。

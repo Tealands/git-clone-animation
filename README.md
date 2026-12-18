@@ -1,4 +1,4 @@
-# git-clone-animation
+# terminal-animation
 
 Git 操作などにアニメーションを添えるためのスクリプトと、アニメーションを編集できる README サイトです。
 
@@ -15,7 +15,7 @@ Git 操作などにアニメーションを添えるためのスクリプトと�
 | VS Code ワークスペース | 変更しない | clone したフォルダーをマルチルートワークスペースに登録 |
 | 主な用途 | 任意の場所に clone したいとき | このリポジトリのワークスペースでまとめて作業したいとき |
 
-`gc2` は `git-clone-animation.code-workspace` と `.vscode/settings.json` を更新し、存在しないフォルダーの登録と対応する `files.exclude` 設定も整理します。Windows 版では、これらの設定ファイルが事前に必要です。保存先名は省略するとリポジトリ名になり、既に同名の保存先がある場合はエラーになります。
+`gc2` は `terminal-animation.code-workspace` と `.vscode/settings.json` を更新し、存在しないフォルダーの登録と対応する `files.exclude` 設定も整理します。Windows 版では、これらの設定ファイルが事前に必要です。保存先名は省略するとリポジトリ名になり、既に同名の保存先がある場合はエラーになります。
 
 リポジトリのルートから実行する例：
 
