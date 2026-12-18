@@ -1,0 +1,17 @@
+WSL（Ubuntu）のターミナルで実行:
+
+cd ~/.local/git-clone-animation
+command -v node
+command -v npm
+command -v npx
+
+各コマンドがWSL内のパスを示すことを確認してください。
+/mnt/c/ などWindows側のパスが表示される場合や、コマンドが見つからない場合は、
+WSL内にNode.jsとnpmをインストールしてください。
+https://learn.microsoft.com/ja-jp/windows/dev-environment/javascript/nodejs-on-wsl
+
+インストール後、WSLのターミナルを開き直して上記の確認を行い、実行:
+
+npx --yes @marp-team/marp-cli md/Presentation.md --pdf --allow-local-files -o md/Presentation.pdf
+
+PDF出力にはWSL内のChromeまたはChromiumが必要です。
