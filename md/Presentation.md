@@ -8,22 +8,34 @@ footer: Repository Presentation
 
 # terminal-animation
 
-**Git 操作にアニメーションと音を添えるツール**
+**ターミナル操作にアニメーションと音を添えるツール**
 
 - Linux / WSL / Windows に対応
 - CLI とブラウザーを組み合わせた開発体験
 - アニメーションは JSON と C++ / PowerShell で実行
 
+**発表者：Maximum しげる**
+
 ---
 
-## サークル紹介：Maximum
+## サークル紹介：Maximum 
+
+<style scoped>
+img[alt="Maximum"] {
+  float: right;
+  width: 320px;
+  margin-left: 24px;
+}
+</style>
+
+![Maximum](maximum.png)
 
 **埼玉大学でいろいろやっているサークルです**
 
 - 競技プログラミング、Web研、CTF、インフラ
 - ゲーム開発、アニメーション（Blender）、広義AIなど幅広く活動
 - もとは競技プログラミング専門のサークルで、全国でも上位に進出した実績がある
-- 私は主にWeb、ゲーム開発、アニメーションを担当
+- 私は主にWeb、ゲーム開発、アニメーションに参加しています。
 
 Maximum: https://maximum.vc/
 
@@ -47,6 +59,7 @@ Maximum: https://maximum.vc/
 - 処理中にアニメーションを表示し、終了後に実行結果を表示
 
 後ほど実際に動かしてみます。
+
 ---
 
 ## できること：アニメーションを編集
@@ -212,7 +225,9 @@ bash ~/.local/terminal-animation/chmod.sh
 source ~/.bashrc
 ```
 
-- スクリプトへ実行権限を付与
+- `chmod +x <ファイル>`は、シェルスクリプトに実行権限を付与するコマンド
+- `chmod.sh`は`sh/sh.json`に登録されたスクリプトへ実行権限を付与
+- 最初に実行権限がなくても、`bash chmod.sh`なら実行できる
 - `sh/` をPATHへ追加
 - `sh/sh.json`から登録一覧を管理
 - 新しいスクリプト追加後は再登録
@@ -240,7 +255,7 @@ source ~/.bashrc
 
 ---
 
-## READMEサイトの起動
+## READMEサイトの起動(ここから実演)
 
 ```bash
 npm install
@@ -262,8 +277,6 @@ npm run dev
 - Git操作とアニメーション表示を並行実行
 - コマンド終了後にログを表示
 - 異常終了時は終了コードを維持
-- コンパイラや音声環境がなくても処理を継続
-- Browser APIでファイルの読み書きとダウンロード
 
 ---
 
@@ -272,31 +285,15 @@ npm run dev
 - 処理の進行が視覚的に分かる
 - 従来のGitコマンドと組み合わせやすい
 - アニメーションをコード変更なしにJSONで管理
-- WindowsとLinuxでほぼ同じ体験
+- WindowsとLinux両方で利用可能
 - VS Code workspaceへの登録にも対応
 
 ---
 
 ## 今後の拡張案
 
-- アニメーションのテンプレートギャラリー
-- フレーム速度と再生タイミングの設定
-- ターミナル幅に応じたレイアウト
-- 追加コマンドのテスト自動化
-- シェルスクリプトのクロスプラットフォームテスト
-- BGM設定を含むWindows版の統合再生
-
----
-
-## インターン紹介：アイフラッグ
-
-**HPソリューション事業を展開する企業でインターン中**
-
-- エンジニアとして、GCP / AWSを使った社内ツールを開発
-- 要件定義から実装、動作テストまで一貫して担当
-- 01インターンではエンジニアを募集しています
-
-アイフラッグ: https://www.iflag.co.jp/
+- アニメーションのテンプレートギャラリー(複数行のアスキーアートなど)
+- ターミナル以外での活用
 
 ---
 
@@ -304,9 +301,42 @@ npm run dev
 
 `terminal-animation` は、
 
-**Git操作を「見る・作る・共有する」体験**に変えるプロジェクトです。
+**Terminal操作にアニメーションをつける**
 
 - CLIでの実行
 - ブラウザーでの編集
 - JSONによるデータ管理
 - Windows / Linux の両対応
+
+---
+
+## インターン紹介：アイフラッグ
+
+**HPソリューション事業を展開する企業でインターン中**
+
+
+<style scoped>
+img[alt="EPARK"] {
+  float: right;
+  width: 240px;
+  margin-left: 24px;
+}
+</style>
+
+![EPARK](epark.png)
+
+<style scoped>
+img[alt="Iflag"] {
+  float: right;
+  width: 240px;
+  margin-left: 24px;
+}
+</style>
+
+![Iflag](iflag.png)
+
+- エンジニアとして、GCP / AWSを使った社内ツールを開発
+- 要件定義から実装、動作テストまで一貫して担当
+- 01インターンではエンジニアを募集しています
+
+アイフラッグ: https://www.iflag.co.jp/
